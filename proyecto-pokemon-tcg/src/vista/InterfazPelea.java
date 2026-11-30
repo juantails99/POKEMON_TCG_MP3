@@ -1,3 +1,5 @@
+package vista;
+import logica.*;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;

@@ -1,3 +1,5 @@
+package vista;
+import logica.*;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
