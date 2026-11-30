@@ -1,3 +1,6 @@
+package vista;
+import controlador.ControladorPartida;
+import logica.*;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
@@ -31,7 +34,7 @@ import javax.swing.Timer;
 
 public class InterfazPelea extends JFrame {
 
-    private final Partida partida;
+    private final ControladorPartida controlador;
     private final JLayeredPane lienzo;
 
     // Dimensiones dinámicas de pantalla
@@ -87,8 +90,8 @@ public class InterfazPelea extends JFrame {
     private Carta cartaZoomSeleccionada;
     private boolean esperandoObjetivoEnergia = false;
 
-    public InterfazPelea(Partida partida) {
-        this.partida = partida;
+    public InterfazPelea(ControladorPartida controlador) {
+        this.controlador = controlador;
 
         Rectangle limites = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
         this.anchoPantalla = Math.max(1280, limites.width);
@@ -124,7 +127,7 @@ public class InterfazPelea extends JFrame {
                 if (esperandoObjetivoEnergia) {
                     esperandoObjetivoEnergia = false;
                     actualizarResaltadoEnergia();
-                    actualizarIconoEnergiaDisponible(partida.getJugadorActual());
+                    actualizarIconoEnergiaDisponible(controlador.getJugadorActual());
                 }
             }
         });
@@ -236,15 +239,15 @@ public class InterfazPelea extends JFrame {
         pnlEstadoBanco2Rival = crearPanelEstado(banco2Rival, altoEtiqueta);
         pnlEstadoActivoRival = crearPanelEstado(activoRival, altoEtiqueta);
 
-        activoRival.addActionListener(e -> mostrarZoomPokemonEnJuego(partida.getRival().getCampo().getActivo(), true));
+        activoRival.addActionListener(e -> mostrarZoomPokemonEnJuego(controlador.getRival().getCampo().getActivo(), true));
         banco1Rival.addActionListener(e -> {
-            List<PokemonEnJuego> bancoR = partida.getRival().getCampo().getBanco();
+            List<PokemonEnJuego> bancoR = controlador.getRival().getCampo().getBanco();
             if (bancoR.size() > 0) {
                 mostrarZoomPokemonEnJuego(bancoR.get(0), true);
             }
         });
         banco2Rival.addActionListener(e -> {
-            List<PokemonEnJuego> bancoR = partida.getRival().getCampo().getBanco();
+            List<PokemonEnJuego> bancoR = controlador.getRival().getCampo().getBanco();
             if (bancoR.size() > 1) {
                 mostrarZoomPokemonEnJuego(bancoR.get(1), true);
             }
@@ -267,14 +270,14 @@ public class InterfazPelea extends JFrame {
         pnlEstadoBanco2 = crearPanelEstado(banco2, altoEtiqueta);
 
         activo.addActionListener(e -> {
-            PokemonEnJuego pActivo = partida.getJugadorActual().getCampo().getActivo();
+            PokemonEnJuego pActivo = controlador.getJugadorActual().getCampo().getActivo();
             if (pActivo == null) {
                 return;
             }
             if (esperandoObjetivoEnergia) {
                 esperandoObjetivoEnergia = false;
                 actualizarResaltadoEnergia();
-                ejecutarAccion(partida.adjuntarEnergia(pActivo));
+                ejecutarAccion(controlador.adjuntarEnergia(pActivo));
                 return;
             }
             panelZoomCarta.setVisible(false);
@@ -350,7 +353,7 @@ public class InterfazPelea extends JFrame {
     }
 
     private void manejarClicBancoAliado(int indiceBanco) {
-        List<PokemonEnJuego> banco = partida.getJugadorActual().getCampo().getBanco();
+        List<PokemonEnJuego> banco = controlador.getJugadorActual().getCampo().getBanco();
         if (indiceBanco >= banco.size()) {
             return;
         }
@@ -358,7 +361,7 @@ public class InterfazPelea extends JFrame {
         if (esperandoObjetivoEnergia) {
             esperandoObjetivoEnergia = false;
             actualizarResaltadoEnergia();
-            ejecutarAccion(partida.adjuntarEnergia(seleccionado));
+            ejecutarAccion(controlador.adjuntarEnergia(seleccionado));
         } else {
             mostrarZoomPokemonEnJuego(seleccionado, false);
         }
@@ -407,7 +410,7 @@ public class InterfazPelea extends JFrame {
             panelOpcionesActivo.setVisible(false);
             panelZoomCarta.setVisible(false);
 
-            Jugador actual = partida.getJugadorActual();
+            Jugador actual = controlador.getJugadorActual();
             if (actual.getEnergiaDisponible() == null) {
                 JOptionPane.showMessageDialog(this, "Ya usaste la energía de zona de este turno.");
                 return;
@@ -430,7 +433,7 @@ public class InterfazPelea extends JFrame {
     }
 
     private void actualizarResaltadoEnergia() {
-        Campo campo = partida.getJugadorActual().getCampo();
+        Campo campo = controlador.getJugadorActual().getCampo();
         List<PokemonEnJuego> banco = campo.getBanco();
 
         if (esperandoObjetivoEnergia) {
@@ -582,22 +585,17 @@ public class InterfazPelea extends JFrame {
     // --- PREPARACIÓN INICIAL ---
     private void prepararActivosIniciales() {
         JOptionPane.showMessageDialog(this,
-                "Se lanzó la moneda: " + partida.getJugadorActual().getNombre() + " empieza la partida.",
+                "Se lanzó la moneda: " + controlador.getJugadorActual().getNombre() + " empieza la partida.",
                 "Sorteo inicial",
                 JOptionPane.INFORMATION_MESSAGE);
 
-        elegirActivoInicialPara(partida.getJugadorActual());
-        elegirActivoInicialPara(partida.getRival());
-        partida.iniciarPrimerTurno();
+        elegirActivoInicialPara(controlador.getJugadorActual());
+        elegirActivoInicialPara(controlador.getRival());
+        controlador.iniciarPrimerTurno();
     }
 
     private void elegirActivoInicialPara(Jugador j) {
-        List<Pokemon> basicos = new ArrayList<>();
-        for (Carta c : j.getMano()) {
-            if (c instanceof Pokemon p && p.esBasico()) {
-                basicos.add(p);
-            }
-        }
+        List<Pokemon> basicos = controlador.getPokemonBasicosEnMano(j);
         String[] nombres = new String[basicos.size()];
         for (int i = 0; i < basicos.size(); i++) {
             nombres[i] = basicos.get(i).getNombre() + " (" + basicos.get(i).getPsMaximos() + " PS)";
@@ -614,7 +612,7 @@ public class InterfazPelea extends JFrame {
                     nombres,
                     nombres[0]);
             if (sel >= 0 && sel < basicos.size()) {
-                partida.colocarActivoInicial(j, basicos.get(sel));
+                controlador.colocarActivoInicial(j, basicos.get(sel));
             }
         }
     }
@@ -626,7 +624,7 @@ public class InterfazPelea extends JFrame {
         }
 
         if (cartaZoomSeleccionada instanceof Pokemon p && p.esBasico()) {
-            ejecutarAccion(partida.colocarEnBanco(p));
+            ejecutarAccion(controlador.colocarEnBanco(p));
             return;
         }
 
@@ -634,14 +632,15 @@ public class InterfazPelea extends JFrame {
             PokemonEnJuego objetivo = elegirPokemonPropioDialogo(
                     "¿Qué Pokémon deseas evolucionar a " + evo.getNombre() + "?");
             if (objetivo != null) {
-                ejecutarAccion(partida.evolucionar(evo, objetivo));
+                ejecutarAccion(controlador.evolucionar(evo, objetivo));
             }
             return;
         }
 
         if (cartaZoomSeleccionada instanceof Entrenador entrenador) {
             PokemonEnJuego objetivo = null;
-            List<PokemonEnJuego> posibles = entrenador.objetivosPosibles(partida.getJugadorActual());
+            List<PokemonEnJuego> posibles =
+                    controlador.getObjetivosPosibles(entrenador, controlador.getJugadorActual());
             if (!posibles.isEmpty()) {
                 String[] opciones = new String[posibles.size()];
                 for (int i = 0; i < posibles.size(); i++) {
@@ -661,12 +660,12 @@ public class InterfazPelea extends JFrame {
                 }
                 objetivo = posibles.get(sel);
             }
-            ejecutarAccion(partida.jugarEntrenador(entrenador, objetivo));
+            ejecutarAccion(controlador.jugarEntrenador(entrenador, objetivo));
         }
     }
 
     private void accionAtacar() {
-        PokemonEnJuego pActivo = partida.getJugadorActual().getCampo().getActivo();
+        PokemonEnJuego pActivo = controlador.getJugadorActual().getCampo().getActivo();
         if (pActivo == null) {
             return;
         }
@@ -686,7 +685,7 @@ public class InterfazPelea extends JFrame {
                 opciones,
                 opciones[0]);
         if (sel >= 0) {
-            String error = partida.atacar(ataques.get(sel));
+            String error = controlador.atacar(ataques.get(sel));
             if (error != null) {
                 JOptionPane.showMessageDialog(this, error, "Acción no válida", JOptionPane.WARNING_MESSAGE);
                 return;
@@ -694,12 +693,12 @@ public class InterfazPelea extends JFrame {
 
             destellarImpactoRival();
 
-            if (partida.getGanador() != null) {
+            if (controlador.getGanador() != null) {
                 actualizarPerspectiva();
                 return;
             }
 
-            Jugador debeReemplazar = partida.getJugadorQueDebeReemplazar();
+            Jugador debeReemplazar = controlador.getJugadorQueDebeReemplazar();
             if (debeReemplazar != null) {
                 actualizarPerspectiva();
             }
@@ -714,19 +713,19 @@ public class InterfazPelea extends JFrame {
         esperandoObjetivoEnergia = false;
         actualizarResaltadoEnergia();
 
-        String error = partida.terminarTurno();
+        String error = controlador.terminarTurno();
         if (error != null) {
             JOptionPane.showMessageDialog(this, error, "No se puede terminar turno", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        if (partida.getGanador() == null) {
+        if (controlador.getGanador() == null) {
             for (JButton b : manoAliada) {
                 b.setVisible(false);
             }
             JOptionPane.showMessageDialog(
                     this,
-                    "Turno de " + partida.getJugadorActual().getNombre(),
+                    "Turno de " + controlador.getJugadorActual().getNombre(),
                     "Cambio de turno",
                     JOptionPane.INFORMATION_MESSAGE);
         }
@@ -734,7 +733,7 @@ public class InterfazPelea extends JFrame {
     }
 
     private void accionRetirar() {
-        List<PokemonEnJuego> banco = partida.getJugadorActual().getCampo().getBanco();
+        List<PokemonEnJuego> banco = controlador.getJugadorActual().getCampo().getBanco();
         if (banco.isEmpty()) {
             JOptionPane.showMessageDialog(this, "No tienes Pokémon en la banca para intercambiar.");
             return;
@@ -753,7 +752,7 @@ public class InterfazPelea extends JFrame {
                 opciones,
                 opciones[0]);
         if (sel >= 0) {
-            ejecutarAccion(partida.retirar(sel));
+            ejecutarAccion(controlador.retirar(sel));
         }
     }
 
@@ -764,18 +763,14 @@ public class InterfazPelea extends JFrame {
                 "Confirmar Rendición",
                 JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
-            partida.rendirse();
+            controlador.rendirse();
             actualizarPerspectiva();
         }
     }
 
     private void accionEvolucionarDesdeTablero() {
-        List<PokemonEvolucion> evolucionesEnMano = new ArrayList<>();
-        for (Carta c : partida.getJugadorActual().getMano()) {
-            if (c instanceof PokemonEvolucion evo) {
-                evolucionesEnMano.add(evo);
-            }
-        }
+        List<PokemonEvolucion> evolucionesEnMano =
+                controlador.getEvolucionesEnMano(controlador.getJugadorActual());
         if (evolucionesEnMano.isEmpty()) {
             JOptionPane.showMessageDialog(this, "No tienes cartas de evolución en tu mano.");
             return;
@@ -802,22 +797,18 @@ public class InterfazPelea extends JFrame {
         PokemonEnJuego objetivo = elegirPokemonPropioDialogo(
                 "¿Qué Pokémon deseas evolucionar a " + elegida.getNombre() + "?");
         if (objetivo != null) {
-            ejecutarAccion(partida.evolucionar(elegida, objetivo));
+            ejecutarAccion(controlador.evolucionar(elegida, objetivo));
         }
     }
 
     private PokemonEnJuego elegirPokemonPropioDialogo(String mensaje) {
-        Campo campo = partida.getJugadorActual().getCampo();
-        List<PokemonEnJuego> propios = new ArrayList<>();
+        List<PokemonEnJuego> propios = controlador.getPokemonEnCampo(controlador.getJugadorActual());
         List<String> etiquetas = new ArrayList<>();
 
-        if (campo.getActivo() != null) {
-            propios.add(campo.getActivo());
-            etiquetas.add("[Activo] " + campo.getActivo().getCarta().getNombre());
-        }
-        for (PokemonEnJuego p : campo.getBanco()) {
-            propios.add(p);
-            etiquetas.add("[Banca] " + p.getCarta().getNombre());
+        for (PokemonEnJuego pokemon : propios) {
+            String lugar = pokemon == controlador.getJugadorActual().getCampo().getActivo()
+                    ? "[Activo] " : "[Banca] ";
+            etiquetas.add(lugar + pokemon.getCarta().getNombre());
         }
 
         if (propios.isEmpty()) {
@@ -845,20 +836,20 @@ public class InterfazPelea extends JFrame {
 
     // --- VOLTEO DE PERSPECTIVA Y REFRESCO DEL TABLERO ---
     public void actualizarPerspectiva() {
-        Jugador actual = partida.getJugadorActual();
-        Jugador rival = partida.getRival();
+        Jugador actual = controlador.getJugadorActual();
+        Jugador rival = controlador.getRival();
 
-        Jugador debeReemplazar = partida.getJugadorQueDebeReemplazar();
-        if (debeReemplazar != null && partida.getGanador() == null) {
+        Jugador debeReemplazar = controlador.getJugadorQueDebeReemplazar();
+        if (debeReemplazar != null && controlador.getGanador() == null) {
             pedirReemplazoKO(debeReemplazar);
         }
 
         String zonaTexto = actual.getTipoZona() + (actual.getEnergiaDisponible() != null ? " (Disponible)" : " (Usada)");
         lblInfoIzquierda.setText(
-                "Turno " + partida.getTurno() + "  |  " + actual.getNombre() + "  |  Zona: " + zonaTexto);
+                "Turno " + controlador.getTurno() + "  |  " + actual.getNombre() + "  |  Zona: " + zonaTexto);
         lblInfoDerecha.setText(
-                "Premios: " + actual.getPuntosPremio() + "/" + Partida.PUNTOS_PARA_GANAR
-                + "  |  Premios Rival: " + rival.getPuntosPremio() + "/" + Partida.PUNTOS_PARA_GANAR);
+                "Premios: " + actual.getPuntosPremio() + "/" + controlador.getPuntosParaGanar()
+                + "  |  Premios Rival: " + rival.getPuntosPremio() + "/" + controlador.getPuntosParaGanar());
 
         int cartasRival = rival.getMazo().cantidadCartas();
         int cartasPropias = actual.getMazo().cantidadCartas();
@@ -899,7 +890,7 @@ public class InterfazPelea extends JFrame {
         }
 
         StringBuilder sb = new StringBuilder();
-        for (String evento : partida.getRegistro()) {
+        for (String evento : controlador.getRegistro()) {
             sb.append("• ").append(evento).append("\n");
         }
         txtRegistro.setText(sb.toString());
@@ -907,7 +898,7 @@ public class InterfazPelea extends JFrame {
         lienzo.revalidate();
         lienzo.repaint();
 
-        if (partida.getGanador() != null) {
+        if (controlador.getGanador() != null) {
             mostrarFinDePartida();
         }
     }
@@ -1128,7 +1119,7 @@ public class InterfazPelea extends JFrame {
                     opciones,
                     opciones[0]);
             if (sel >= 0 && sel < banco.size()) {
-                partida.reemplazarActivo(sel);
+                controlador.reemplazarActivo(sel);
             }
         }
     }
@@ -1137,7 +1128,7 @@ public class InterfazPelea extends JFrame {
         String[] opciones = { "Jugar otra", "Salir" };
         int resp = JOptionPane.showOptionDialog(
                 this,
-                "¡" + partida.getGanador().getNombre() + " ha ganado el duelo!\nMotivo: " + partida.getMotivoVictoria(),
+                "¡" + controlador.getGanador().getNombre() + " ha ganado el duelo!\nMotivo: " + controlador.getMotivoVictoria(),
                 "Fin de la Partida",
                 JOptionPane.DEFAULT_OPTION,
                 JOptionPane.INFORMATION_MESSAGE,
@@ -1146,7 +1137,7 @@ public class InterfazPelea extends JFrame {
                 opciones[0]);
 
         if (resp == 0) {
-            new Gui().setVisible(true);
+            new Gui(new ControladorPartida()).setVisible(true);
             dispose();
         } else {
             System.exit(0);

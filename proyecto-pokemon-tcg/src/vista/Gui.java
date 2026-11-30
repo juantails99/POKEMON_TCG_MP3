@@ -1,3 +1,6 @@
+package vista;
+import controlador.ControladorPartida;
+import logica.*;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -21,6 +24,7 @@ import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 
 public class Gui extends JFrame {
+    private final ControladorPartida controlador;
     private final JTextField txtJugador1;
     private final JComboBox<String> cmbMazo1;
     private final JButton btnArmar1;
@@ -40,6 +44,11 @@ public class Gui extends JFrame {
     private List<String> nombresPersonalizados2;
 
     public Gui() {
+        this(new ControladorPartida());
+    }
+
+    public Gui(ControladorPartida controlador) {
+        this.controlador = controlador;
         setTitle("Pokémon TCG - Inicio");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(500, 280);
@@ -295,46 +304,17 @@ public class Gui extends JFrame {
         String nombre1 = txtJugador1.getText().trim();
         String nombre2 = txtJugador2.getText().trim();
 
-        if (nombre1.isEmpty() || nombre2.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Ambos jugadores deben ingresar su nombre.",
-                    "Datos incompletos",
-                    JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
         String selMazo1 = (String) cmbMazo1.getSelectedItem();
         String selMazo2 = (String) cmbMazo2.getSelectedItem();
-
-        Jugador j1 = "Personalizado".equals(selMazo1) && mazoPersonalizado1 != null
-                ? new Jugador(nombre1, mazoPersonalizado1, zonaPersonalizada1)
-                : CartaFactory.crearJugador(nombre1, selMazo1);
-
-        Jugador j2 = "Personalizado".equals(selMazo2) && mazoPersonalizado2 != null
-                ? new Jugador(nombre2, mazoPersonalizado2, zonaPersonalizada2)
-                : CartaFactory.crearJugador(nombre2, selMazo2);
-
-        if (!j1.getMazo().esValido()) {
-            JOptionPane.showMessageDialog(this,
-                    "El mazo de " + nombre1 + " no es válido (20 cartas, máximo 2 copias y mínimo 6 básicos).",
-                    "Mazo inválido",
-                    JOptionPane.ERROR_MESSAGE);
+        String error = controlador.iniciarPartida(
+                nombre1, selMazo1, mazoPersonalizado1, zonaPersonalizada1,
+                nombre2, selMazo2, mazoPersonalizado2, zonaPersonalizada2);
+        if (error != null) {
+            JOptionPane.showMessageDialog(this, error, "No se puede iniciar la partida", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
-        if (!j2.getMazo().esValido()) {
-            JOptionPane.showMessageDialog(this,
-                    "El mazo de " + nombre2 + " no es válido (20 cartas, máximo 2 copias y mínimo 6 básicos).",
-                    "Mazo inválido",
-                    JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        Partida partida = new Partida(j1, j2);
-        partida.prepararInicial();
-
-        new InterfazPelea(partida);
+        new InterfazPelea(controlador);
         dispose();
     }
 }
-
