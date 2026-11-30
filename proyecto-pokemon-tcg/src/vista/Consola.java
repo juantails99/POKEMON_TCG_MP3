@@ -1,37 +1,29 @@
 package vista;
-import logica.*;
+
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+import logica.*;
+
 public class Consola {
+
     private static final int PUNTOS_PARA_GANAR = 3;
 
     private final Scanner scanner = new Scanner(System.in);
-
-    // Mensajes de lo que paso en la(s) ultima(s) accion(es). Se muestran al redibujar y luego se borran
-    private final List<String> registro = new ArrayList<>();
 
     public void mostrarMensaje(String mensaje) {
         System.out.println(mensaje);
     }
 
-    // Guarda un mensaje para mostrarlo despues de limpiar la pantalla
-    public void registrarAccion(String mensaje) {
-        registro.add(mensaje);
-    }
-
-    
     public void limpiarPantalla() {
         System.out.print("\033[H\033[2J\033[3J");
         System.out.flush();
     }
 
-    // Limpia la pantalla y muestra el registro de acciones 
-    public void mostrarRegistro() {
+    public void mostrarRegistro(List<String> registro) {
         limpiarPantalla();
         if (registro.isEmpty()) {
             return;
@@ -43,7 +35,6 @@ public class Consola {
         System.out.println();
     }
 
-    
     public String capturarSalida(Runnable accion) {
         PrintStream original = System.out;
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
@@ -56,39 +47,8 @@ public class Consola {
         return buffer.toString(StandardCharsets.UTF_8).trim();
     }
 
-    public int leerOpcion(int min, int max) {
-        while (true) {
-            System.out.print("> ");
-            String linea = scanner.nextLine().trim();
-            try {
-                int opcion = Integer.parseInt(linea);
-                if (opcion >= min && opcion <= max) {
-                    return opcion;
-                }
-            } catch (NumberFormatException e) {
-                // se pide de nuevo
-            }
-            System.out.println("Opcion invalida. Escribe un numero entre " + min + " y " + max + ".");
-        }
-    }
-
-    public boolean preguntarSiNo(String pregunta) {
-        while (true) {
-            System.out.print(pregunta + " (s/n): ");
-            String r = scanner.nextLine().trim().toLowerCase();
-            if (r.equals("s")) {
-                return true;
-            }
-            if (r.equals("n")) {
-                return false;
-            }
-            System.out.println("Responde s o n.");
-        }
-    }
-
-    public void mostrarCampo(Jugador actual, Jugador rival, int turno) {
-        mostrarRegistro();
-        registro.clear();
+    public void mostrarCampo(Jugador actual, Jugador rival, int turno, List<String> registro) {
+        mostrarRegistro(registro);
         System.out.println("TURNO " + turno + " - " + actual.getNombre());
         System.out.println();
 
@@ -128,189 +88,77 @@ public class Consola {
         System.out.println("7. Pasar turno");
     }
 
-    // Devuelve null si cancela o si no hay Pokemon basicos en la mano.
-    // Sin activo (inicio de partida) no se permite cancelar.
-    public Pokemon elegirPokemonDeMano(Jugador jugador) {
-        List<Pokemon> opciones = new ArrayList<>();
-        for (Carta c : jugador.getMano()) {
-            if (c instanceof Pokemon && ((Pokemon) c).esBasico()) {
-                opciones.add((Pokemon) c);
-            }
-        }
-        if (opciones.isEmpty()) {
-            registrarAccion("No tienes Pokemon basicos en la mano.");
-            return null;
-        }
-
-        boolean puedeCancelar = jugador.getCampo().getActivo() != null;
-        System.out.println(jugador.getNombre() + ", elige un Pokemon de tu mano:");
-        for (int i = 0; i < opciones.size(); i++) {
-            Pokemon p = opciones.get(i);
-            System.out.println((i + 1) + ". " + p.getNombre() + " (" + p.getPsMaximos() + " PS)");
-        }
-        if (puedeCancelar) {
-            System.out.println("0. Cancelar");
-        }
-
-        int opcion = leerOpcion(puedeCancelar ? 0 : 1, opciones.size());
-        return opcion == 0 ? null : opciones.get(opcion - 1);
-    }
-
-    // Activo y banco propios. Devuelve null si cancela.
-    public PokemonEnJuego elegirPokemonPropio(Jugador jugador) {
-        List<PokemonEnJuego> opciones = new ArrayList<>();
-        Campo campo = jugador.getCampo();
-        if (campo.getActivo() != null) {
-            opciones.add(campo.getActivo());
-        }
-        opciones.addAll(campo.getBanco());
-
-        if (opciones.isEmpty()) {
-            registrarAccion("No tienes Pokemon en juego.");
-            return null;
-        }
-
-        System.out.println("Elige un Pokemon:");
-        for (int i = 0; i < opciones.size(); i++) {
-            PokemonEnJuego p = opciones.get(i);
-            String lugar = (p == campo.getActivo()) ? "Activo" : "Banco";
-            System.out.println((i + 1) + ". [" + lugar + "] " + descripcionPokemon(p));
-        }
-        System.out.println("0. Cancelar");
-
-        int opcion = leerOpcion(0, opciones.size());
-        return opcion == 0 ? null : opciones.get(opcion - 1);
-    }
-
-    
-    public PokemonEnJuego elegirObjetivo(Jugador jugador, List<PokemonEnJuego> opciones) {
-        Campo campo = jugador.getCampo();
-        System.out.println("Elige un Pokemon:");
-        for (int i = 0; i < opciones.size(); i++) {
-            PokemonEnJuego p = opciones.get(i);
-            String lugar = (p == campo.getActivo()) ? "Activo" : "Banco";
-            System.out.println((i + 1) + ". [" + lugar + "] " + descripcionPokemon(p));
-        }
-        System.out.println("0. Cancelar");
-
-        int opcion = leerOpcion(0, opciones.size());
-        return opcion == 0 ? null : opciones.get(opcion - 1);
-    }
-
-    // Devuelve null si cancela o no hay entrenadores en la mano.
-    public Entrenador elegirEntrenadorDeMano(Jugador jugador) {
-        List<Entrenador> opciones = new ArrayList<>();
-        for (Carta c : jugador.getMano()) {
-            if (c instanceof Entrenador) {
-                opciones.add((Entrenador) c);
-            }
-        }
-        if (opciones.isEmpty()) {
-            registrarAccion("No tienes cartas de entrenador en la mano.");
-            return null;
-        }
-
-        System.out.println("Elige una carta de entrenador:");
-        for (int i = 0; i < opciones.size(); i++) {
-            System.out.println((i + 1) + ". " + opciones.get(i).getNombre());
-        }
-        System.out.println("0. Cancelar");
-
-        int opcion = leerOpcion(0, opciones.size());
-        return opcion == 0 ? null : opciones.get(opcion - 1);
-    }
-
-    // Devuelve null si cancela o no hay cartas de evolucion en la mano.
-    public PokemonEvolucion elegirEvolucionDeMano(Jugador jugador) {
-        List<PokemonEvolucion> opciones = new ArrayList<>();
-        for (Carta c : jugador.getMano()) {
-            if (c instanceof PokemonEvolucion) {
-                opciones.add((PokemonEvolucion) c);
-            }
-        }
-        if (opciones.isEmpty()) {
-            registrarAccion("No tienes cartas de evolucion en la mano.");
-            return null;
-        }
-
-        System.out.println("Elige una carta de evolucion:");
-        for (int i = 0; i < opciones.size(); i++) {
-            PokemonEvolucion e = opciones.get(i);
-            System.out.println((i + 1) + ". " + e.getNombre() + " (" + e.getEtapa()
-                    + ", evoluciona de " + e.getEvolucionaDe() + ", " + e.getPsMaximos() + " PS)");
-        }
-        System.out.println("0. Cancelar");
-
-        int opcion = leerOpcion(0, opciones.size());
-        return opcion == 0 ? null : opciones.get(opcion - 1);
-    }
-
-    // Devuelve el indice (desde 0) en el banco, o -1 si cancela.
-    // Con puedeCancelar en false (reemplazo obligatorio) no se ofrece cancelar.
-    public int elegirDelBanco(Jugador jugador, boolean puedeCancelar) {
-        List<PokemonEnJuego> banco = jugador.getCampo().getBanco();
-        if (banco.isEmpty()) {
-            return -1;
-        }
-
-        System.out.println(jugador.getNombre() + ", elige un Pokemon del banco:");
-        for (int i = 0; i < banco.size(); i++) {
-            System.out.println((i + 1) + ". " + descripcionPokemon(banco.get(i)));
-        }
-        if (puedeCancelar) {
-            System.out.println("0. Cancelar");
-        }
-
-        int opcion = leerOpcion(puedeCancelar ? 0 : 1, banco.size());
-        return opcion == 0 ? -1 : opcion - 1;
-    }
-
-    // Devuelve null si cancela o no hay ataques.
-    public Ataque elegirAtaque(PokemonEnJuego activo) {
-        if (activo == null) {
-            registrarAccion("No tienes Pokemon activo.");
-            return null;
-        }
-        List<Ataque> ataques = activo.getCarta().getAtaques();
-        if (ataques.isEmpty()) {
-            registrarAccion("Este Pokemon no tiene ataques.");
-            return null;
-        }
-
-        System.out.println("Ataques de " + activo.getCarta().getNombre() + ":");
-        for (int i = 0; i < ataques.size(); i++) {
-            Ataque a = ataques.get(i);
-            System.out.println((i + 1) + ". " + a.getNombre() + " (costo: " + a.getCosto() + " "
-                    + a.getTipoEnergia() + ", dano: " + a.getDano() + ")");
-        }
-        System.out.println("0. Cancelar");
-
-        int opcion = leerOpcion(0, ataques.size());
-        return opcion == 0 ? null : ataques.get(opcion - 1);
-    }
-
-    public void anunciarGanador(Jugador ganador) {
-        mostrarRegistro();
-        registro.clear();
+    public void anunciarGanador(Jugador ganador, List<String> registro) {
+        mostrarRegistro(registro);
         System.out.println("   ¡EL DUELO HA TERMINADO!");
         System.out.println();
         System.out.println("   ¡" + ganador.getNombre() + " se corona como nuevo Maestro Pokémon!");
         System.out.println("   Puntos de premio: " + ganador.getPuntosPremio() + "/" + PUNTOS_PARA_GANAR);
     }
 
+    public int seleccionarOpcion(String pregunta, List<String> opciones, boolean puedeCancelar) {
+        if (opciones.isEmpty()) {
+            return -1;
+        }
+        System.out.println(pregunta);
+        for (int i = 0; i < opciones.size(); i++) {
+            System.out.println((i + 1) + ". " + opciones.get(i));
+        }
+        if (puedeCancelar) {
+            System.out.println("0. Cancelar");
+        }
 
-    private String descripcionPokemon(PokemonEnJuego p) {
-        return p.getCarta().getNombre() + " - PS: " + p.getPsActuales() + "/" + p.getCarta().getPsMaximos()
-                + " - Energia: " + energias(p);
+        int opcion = leerOpcion(puedeCancelar ? 0 : 1, opciones.size());
+        return opcion == 0 ? -1 : opcion - 1;
     }
 
-    private String energias(PokemonEnJuego p) {
-        if (p.getEnergias().isEmpty()) {
+    public int leerOpcion(int min, int max) {
+        while (true) {
+            System.out.print("> ");
+            String linea = scanner.nextLine().trim();
+            try {
+                int opcion = Integer.parseInt(linea);
+                if (opcion >= min && opcion <= max) {
+                    return opcion;
+                }
+            } catch (NumberFormatException e) {
+                // La vista vuelve a solicitar una opcion valida.
+            }
+            System.out.println("Opcion invalida. Escribe un numero entre " + min + " y " + max + ".");
+        }
+    }
+
+    public boolean preguntarSiNo(String pregunta) {
+        while (true) {
+            System.out.print(pregunta + " (s/n): ");
+            String respuesta = scanner.nextLine().trim().toLowerCase();
+            if (respuesta.equals("s")) {
+                return true;
+            }
+            if (respuesta.equals("n")) {
+                return false;
+            }
+            System.out.println("Responde s o n.");
+        }
+    }
+
+    public String leerTexto(String pregunta) {
+        System.out.print(pregunta + " ");
+        return scanner.nextLine().trim();
+    }
+
+    public String descripcionPokemon(PokemonEnJuego pokemon) {
+        return pokemon.getCarta().getNombre() + " - PS: " + pokemon.getPsActuales() + "/"
+                + pokemon.getCarta().getPsMaximos() + " - Energia: " + energias(pokemon);
+    }
+
+    private String energias(PokemonEnJuego pokemon) {
+        if (pokemon.getEnergias().isEmpty()) {
             return "ninguna";
         }
         StringBuilder sb = new StringBuilder();
-        for (TipoEnergia e : p.getEnergias()) {
-            sb.append(e).append(" ");
+        for (TipoEnergia energia : pokemon.getEnergias()) {
+            sb.append(energia).append(" ");
         }
         return sb.toString().trim();
     }
@@ -326,14 +174,10 @@ public class Consola {
         if (campo.getBanco().isEmpty()) {
             sb.append(" vacio");
         } else {
-            for (PokemonEnJuego p : campo.getBanco()) {
-                sb.append("\n  ").append(descripcionPokemon(p));
+            for (PokemonEnJuego pokemon : campo.getBanco()) {
+                sb.append("\n  ").append(descripcionPokemon(pokemon));
             }
         }
         return sb.toString();
-    }
-    public String leerTexto(String pregunta) {
-        System.out.print(pregunta + " ");
-        return scanner.nextLine().trim();
     }
 }
