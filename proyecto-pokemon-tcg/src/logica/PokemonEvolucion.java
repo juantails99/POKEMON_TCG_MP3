@@ -1,3 +1,4 @@
+package logica;
 public class PokemonEvolucion extends Pokemon {
 
     private Etapa etapa;

@@ -1,4 +1,4 @@
-
+package logica;
 public class PokemonEx extends Pokemon {
 
     public PokemonEx(String nombre, TipoEnergia tipo, int psMaximos, int costoRetirada) {

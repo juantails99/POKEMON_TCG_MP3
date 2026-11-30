@@ -1,3 +1,4 @@
+package logica;
 public enum TipoEnergia {
     Fuego,
     Agua,
