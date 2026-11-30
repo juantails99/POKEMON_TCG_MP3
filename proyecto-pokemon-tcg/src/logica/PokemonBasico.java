@@ -1,3 +1,4 @@
+package logica;
 public class PokemonBasico extends Pokemon {
 
     public PokemonBasico(String nombre, TipoEnergia tipo, int psMaximos, int costoRetirada) {
