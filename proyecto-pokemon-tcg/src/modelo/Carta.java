@@ -1,11 +1,12 @@
-package logica;
+package modelo;
+
 import java.util.Random;
 
 public abstract class Carta {
     private static final String CARPETA_IMAGENES = "media/";
 
     private String nombre;
-    private String rutaImagen = CARPETA_IMAGENES + "default.jpeg"; // en caso que no exista la imagen
+    private String rutaImagen = CARPETA_IMAGENES + "default.jpeg";
 
     public Carta(String nombre) {
         this.nombre = nombre;
@@ -16,7 +17,6 @@ public abstract class Carta {
     }
 
     public void asignarImagenAleatoria(String... rutas) {
-        
         int indice = new Random().nextInt(rutas.length);
         if (rutas[indice] != null && !rutas[indice].isBlank()) {
             this.rutaImagen = CARPETA_IMAGENES + rutas[indice];

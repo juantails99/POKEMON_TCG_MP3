@@ -1,4 +1,5 @@
-package logica;
+package modelo;
+
 import java.util.List;
 
 public class Entrenador extends Carta implements Activable {

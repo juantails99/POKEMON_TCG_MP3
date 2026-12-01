@@ -1,4 +1,5 @@
-package logica;
+package modelo;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -15,9 +16,7 @@ public class Mazo {
     }
 
     public void barajar() {
-
         Random azar = new Random();
-
         for (int i = mazo.size() - 1; i > 0; i--) {
             int j = azar.nextInt(i + 1);
             Carta temporal = mazo.get(i);
@@ -26,15 +25,12 @@ public class Mazo {
         }
     }
 
-    // Roba la carta de arriba. Devuelve null si el mazo está vacío.
     public Carta robar() {
         if (mazo.isEmpty()) {
             return null;
         }
         return mazo.remove(0);
     }
-
-    // Poké Ball: saca del mazo un Pokémon básico y lo devuelve.
 
     public Pokemon buscarBasico() {
         for (int i = 0; i < mazo.size(); i++) {
@@ -45,14 +41,12 @@ public class Mazo {
         return null;
     }
 
-    // Mulligan: la mano vuelve al mazo (después se baraja) juantails: egh, tanto complique para decir si un mazo no es valido
-
     public void devolverCartas(List<Carta> cartas) {
         mazo.addAll(cartas);
     }
 
     public boolean esValido() {
-        if (mazo.size() != 20) { //el mazo debe de contener 20 cartas
+        if (mazo.size() != 20) {
             return false;
         }
 
@@ -64,14 +58,14 @@ public class Mazo {
                     copias++;
                 }
             }
-            if (copias > 2) { //solo pueden haber 2 copias de la misma carta en el mazo
+            if (copias > 2) {
                 return false;
             }
             if (mazo.get(i) instanceof Pokemon && ((Pokemon) mazo.get(i)).esBasico()) {
                 basicos++;
             }
         }
-        return basicos >= 6;  //retornar true si hay al menos 6 pokemones basicos en el mazo
+        return basicos >= 6;
     }
 
     public boolean estaVacio() {

@@ -1,4 +1,5 @@
-package logica;
+package modelo;
+
 public enum TipoEnergia {
     Fuego,
     Agua,
