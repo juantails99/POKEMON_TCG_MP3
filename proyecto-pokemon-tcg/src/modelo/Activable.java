@@ -1,4 +1,5 @@
-package logica;
+package modelo;
+
 import java.util.List;
 
 public interface Activable {
@@ -7,9 +8,8 @@ public interface Activable {
     default boolean activar(Jugador jugador, Jugador rival, PokemonEnJuego objetivo) {
         return activar(jugador, rival);
     }
-    
+
     default List<PokemonEnJuego> objetivosPosibles(Jugador jugador) {
         return List.of();
     }
 }
-

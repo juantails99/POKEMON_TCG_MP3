@@ -1,4 +1,5 @@
-package logica;
+package modelo;
+
 import java.util.List;
 
 public class Ataque {
@@ -13,15 +14,19 @@ public class Ataque {
         this.costo = costo;
         this.dano = dano;
     }
+
     public String getNombre() {
         return nombre;
     }
+
     public byte getCosto() {
         return costo;
     }
+
     public TipoEnergia getTipoEnergia() {
         return tipoEnergia;
     }
+
     public short getDano() {
         return dano;
     }
@@ -30,13 +35,12 @@ public class Ataque {
         if (tipoEnergia == TipoEnergia.Incoloro) {
             return energiasAgregadas.size() >= costo;
         }
-        int Acorde = 0;
+        int acorde = 0;
         for (TipoEnergia energia : energiasAgregadas) {
             if (energia == tipoEnergia) {
-                Acorde++;
+                acorde++;
             }
         }
-        return Acorde >= costo;
+        return acorde >= costo;
     }
 }
-

@@ -1,4 +1,5 @@
-package logica;
+package modelo;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -7,15 +8,15 @@ public class PokemonEnJuego {
     private int psActuales;
     private List<TipoEnergia> energias;
     private int reduccionRetirada;
-    private int turnoEntrada;            // NUEVO: turno en que entró al campo
-    private int ultimoTurnoEvolucion;    // NUEVO: 0 = nunca ha evolucionado
+    private int turnoEntrada;
+    private int ultimoTurnoEvolucion;
 
-    public PokemonEnJuego(Pokemon carta, int turnoActual) {
+    public PokemonEnJuego(Pokemon carta, int turnoEntrada) {
         this.carta = carta;
         this.psActuales = carta.getPsMaximos();
         this.energias = new ArrayList<>();
         this.reduccionRetirada = 0;
-        this.turnoEntrada = turnoActual;
+        this.turnoEntrada = turnoEntrada;
         this.ultimoTurnoEvolucion = 0;
     }
 
@@ -27,17 +28,14 @@ public class PokemonEnJuego {
         return psActuales;
     }
 
-    // para agregar o quitar energías hay que usar los métodos de abajo
     public List<TipoEnergia> getEnergias() {
         return new ArrayList<>(energias);
     }
 
-    // NUEVO (ya no es nuevo XD)
     public int getTurnoEntrada() {
         return turnoEntrada;
     }
 
-    // NUEVO (ya no es nuevo XD)
     public int getUltimoTurnoEvolucion() {
         return ultimoTurnoEvolucion;
     }
@@ -46,7 +44,6 @@ public class PokemonEnJuego {
         psActuales = Math.max(0, psActuales - cantidad);
     }
 
-    // No puede pasarse de los PS máximos de la carta
     public void curar(int cantidad) {
         psActuales = Math.min(carta.getPsMaximos(), psActuales + cantidad);
     }
@@ -55,19 +52,17 @@ public class PokemonEnJuego {
         energias.add(tipo);
     }
 
-    // Para pagar la retirada
     public void descartarEnergias(int cantidad) {
         int aDescartar = Math.min(cantidad, energias.size());
         for (int i = 0; i < aDescartar; i++) {
             energias.remove(0);
         }
     }
-    
+
     public boolean estaDerrotado() {
         return psActuales <= 0;
     }
 
-    // Costo de la carta menos lo que reduzca Turbo Velocidad
     public int getCostoRetiradaActual() {
         return Math.max(0, carta.getCostoRetirada() - reduccionRetirada);
     }
@@ -76,16 +71,14 @@ public class PokemonEnJuego {
         reduccionRetirada++;
     }
 
-    // porque Turbo Velocidad solo dura ese turno
     public void reiniciarEfectosTurno() {
         reduccionRetirada = 0;
     }
 
-    // NUEVO: la evolución conserva el daño recibido y las energías
-    public void evolucionar(PokemonEvolucion cartaNueva, int turnoActual) {
-        int danoAcumulado = carta.getPsMaximos() - psActuales;
+    public void evolucionar(PokemonEvolucion cartaNueva, int turnoPropioActual) {
+        int danoAcumulado = Math.max(0, carta.getPsMaximos() - psActuales);
         carta = cartaNueva;
-        psActuales = cartaNueva.getPsMaximos() - danoAcumulado;
-        ultimoTurnoEvolucion = turnoActual;
+        psActuales = Math.max(0, cartaNueva.getPsMaximos() - danoAcumulado);
+        ultimoTurnoEvolucion = turnoPropioActual;
     }
 }

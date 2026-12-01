@@ -1,4 +1,5 @@
-package logica;
+package modelo;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -7,6 +8,7 @@ public class Partida {
     public static final int PUNTOS_PARA_GANAR = 3;
 
     private final Jugador[] jugadores;
+    private final int[] turnosJugador;
     private final List<String> registro;
     private int turno;
     private int indiceJugadorActivo;
@@ -17,6 +19,7 @@ public class Partida {
 
     public Partida(Jugador j1, Jugador j2) {
         this.jugadores = new Jugador[] { j1, j2 };
+        this.turnosJugador = new int[] { 0, 0 };
         this.registro = new ArrayList<>();
         this.turno = 1;
         this.ganador = null;
@@ -27,6 +30,10 @@ public class Partida {
 
     public int getTurno() {
         return turno;
+    }
+
+    public int getTurnoJugadorActual() {
+        return turnosJugador[indiceJugadorActivo];
     }
 
     public Jugador getJugadorActual() {
@@ -53,11 +60,11 @@ public class Partida {
         registro.add(evento);
     }
 
-    // --- Preparación inicial ---
-
     public void prepararInicial() {
         indicePrimerJugador = random.nextInt(2);
         indiceJugadorActivo = indicePrimerJugador;
+        turnosJugador[0] = 0;
+        turnosJugador[1] = 0;
         registrar("El azar decidió: " + getJugadorActual().getNombre() + " empieza la partida.");
 
         for (Jugador j : jugadores) {
@@ -74,7 +81,8 @@ public class Partida {
         if (jugador == null || pokemon == null) {
             return "Debes elegir un Pokémon básico.";
         }
-        if (!jugador.colocarActivoDesdeMano(pokemon, turno)) {
+        int turnoPropio = (jugador == jugadores[0]) ? turnosJugador[0] : turnosJugador[1];
+        if (!jugador.colocarActivoDesdeMano(pokemon, turnoPropio)) {
             return "No puedes colocar " + pokemon.getNombre() + " como Pokémon activo.";
         }
         registrar(jugador.getNombre() + " colocó a " + pokemon.getNombre() + " como Pokémon activo inicial.");
@@ -83,6 +91,7 @@ public class Partida {
 
     public void iniciarPrimerTurno() {
         Jugador primero = getJugadorActual();
+        turnosJugador[indiceJugadorActivo] = 1;
         primero.iniciarTurno();
         if (!primero.robarCarta()) {
             ganador = getRival();
@@ -92,8 +101,6 @@ public class Partida {
             registrar("Comienza el turno " + turno + " de " + primero.getNombre() + ".");
         }
     }
-
-    // --- Acciones de turno ---
 
     public String adjuntarEnergia(PokemonEnJuego destino) {
         if (ganador != null) {
@@ -151,7 +158,7 @@ public class Partida {
             return "Primero se debe elegir un Pokémon activo de reemplazo.";
         }
         Jugador actual = getJugadorActual();
-        String error = actual.colocarEnBanco(carta, turno);
+        String error = actual.colocarEnBanco(carta, turnosJugador[indiceJugadorActivo]);
         if (error != null) {
             return error;
         }
@@ -189,10 +196,13 @@ public class Partida {
         if (carta == null || objetivo == null) {
             return "Debes elegir una carta de evolución y un Pokémon objetivo.";
         }
+        if (turnosJugador[indiceJugadorActivo] <= 1) {
+            return "No puedes evolucionar en tu primer turno.";
+        }
         Jugador actual = getJugadorActual();
         String nombreAntes = objetivo.getCarta().getNombre();
 
-        String error = actual.evolucionar(carta, objetivo, turno);
+        String error = actual.evolucionar(carta, objetivo, turnosJugador[indiceJugadorActivo]);
         if (error != null) {
             return error;
         }
@@ -250,6 +260,7 @@ public class Partida {
         registrar(anterior.getNombre() + " terminó su turno.");
 
         indiceJugadorActivo = 1 - indiceJugadorActivo;
+        turnosJugador[indiceJugadorActivo]++;
         if (indiceJugadorActivo == indicePrimerJugador) {
             turno++;
         }
@@ -278,8 +289,6 @@ public class Partida {
         return null;
     }
 
-    // --- Reemplazo tras KO ---
-
     public Jugador getJugadorQueDebeReemplazar() {
         for (Jugador j : jugadores) {
             if (j.necesitaReemplazo()) {
@@ -301,8 +310,6 @@ public class Partida {
                 + " como Pokémon activo.");
         return null;
     }
-
-    // --- Victoria ---
 
     public boolean verificarVictoria() {
         for (int i = 0; i < 2; i++) {

@@ -1,4 +1,5 @@
-package logica;
+package modelo;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -131,7 +132,7 @@ public class Jugador {
         return null;
     }
 
-    public String colocarEnBanco(Pokemon c, int turnoActual) {
+    public String colocarEnBanco(Pokemon c, int turnoPropioActual) {
         if (c == null || !mano.contains(c)) {
             return "Esa carta no está en tu mano.";
         }
@@ -141,17 +142,18 @@ public class Jugador {
         if (!campo.hayEspacioEnBanco()) {
             return "Tu banco está lleno.";
         }
-        campo.colocarEnBanco(new PokemonEnJuego(c, turnoActual));
+        campo.colocarEnBanco(new PokemonEnJuego(c, turnoPropioActual));
         mano.remove(c);
         return null;
     }
 
     // Devuelve null si la evolución se hizo; si no, devuelve el motivo por el que falló.
-    public String evolucionar(PokemonEvolucion carta, PokemonEnJuego objetivo, int turnoActual) {
-        if (turnoActual == 1) {
-            return "No puedes evolucionar en el turno 1.";
+    // turnoPropioActual corresponde al número de turno propio de este jugador (1, 2, 3...).
+    public String evolucionar(PokemonEvolucion carta, PokemonEnJuego objetivo, int turnoPropioActual) {
+        if (turnoPropioActual <= 1) {
+            return "No puedes evolucionar en tu primer turno.";
         }
-        if (!mano.contains(carta)) {
+        if (carta == null || !mano.contains(carta)) {
             return "Esa carta no está en tu mano.";
         }
         boolean esPropio = objetivo != null
@@ -162,14 +164,14 @@ public class Jugador {
         if (!carta.getEvolucionaDe().equals(objetivo.getCarta().getNombre())) {
             return carta.getNombre() + " solo evoluciona de " + carta.getEvolucionaDe() + ".";
         }
-        if (objetivo.getTurnoEntrada() == turnoActual) {
+        if (objetivo.getTurnoEntrada() == turnoPropioActual) {
             return "No puedes evolucionar un Pokémon que entró en juego este turno.";
         }
-        if (objetivo.getUltimoTurnoEvolucion() == turnoActual) {
+        if (objetivo.getUltimoTurnoEvolucion() == turnoPropioActual) {
             return "Ese Pokémon ya evolucionó este turno.";
         }
 
-        objetivo.evolucionar(carta, turnoActual);
+        objetivo.evolucionar(carta, turnoPropioActual);
         mano.remove(carta);
         return null;
     }
@@ -245,11 +247,11 @@ public class Jugador {
         }
     }
 
-    public boolean colocarActivoDesdeMano(Pokemon c, int turnoActual) {
+    public boolean colocarActivoDesdeMano(Pokemon c, int turnoPropioActual) {
         if (!mano.contains(c) || !c.esBasico() || campo.getActivo() != null) {
             return false;
         }
-        campo.setActivo(new PokemonEnJuego(c, turnoActual));
+        campo.setActivo(new PokemonEnJuego(c, turnoPropioActual));
         mano.remove(c);
         return true;
     }

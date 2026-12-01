@@ -2,16 +2,37 @@ package controlador;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import logica.*;
+import java.util.Objects;
+import modelo.Ataque;
+import modelo.Campo;
+import modelo.Carta;
+import modelo.CartaFactory;
+import modelo.Entrenador;
+import modelo.Jugador;
+import modelo.Mazo;
+import modelo.Partida;
+import modelo.Pokemon;
+import modelo.PokemonEnJuego;
+import modelo.PokemonEvolucion;
+import modelo.TipoEnergia;
+import vista.VistaJuego;
 
 public class ControladorPartida {
 
+    private final VistaJuego vista;
     private Partida partida;
 
+    public ControladorPartida(VistaJuego vista) {
+        this.vista = Objects.requireNonNull(vista, "La vista no puede ser nula.");
+    }
+
+    public VistaJuego getVista() {
+        return vista;
+    }
+
     public String iniciarPartida(
-            String nombre1, String mazo1, Mazo personalizado1, TipoEnergia energia1,
-            String nombre2, String mazo2, Mazo personalizado2, TipoEnergia energia2) {
+            String nombre1, String mazo1, List<String> personalizado1, TipoEnergia energia1,
+            String nombre2, String mazo2, List<String> personalizado2, TipoEnergia energia2) {
         if (nombre1 == null || nombre1.trim().isEmpty()
                 || nombre2 == null || nombre2.trim().isEmpty()) {
             return "Ambos jugadores deben ingresar su nombre.";
@@ -31,8 +52,9 @@ public class ControladorPartida {
                     + " no es válido (20 cartas, máximo 2 copias y mínimo 6 básicos).";
         }
 
-        partida = new Partida(jugador1, jugador2);
-        partida.prepararInicial();
+        this.partida = new Partida(jugador1, jugador2);
+        this.partida.prepararInicial();
+        vista.actualizar();
         return null;
     }
 
@@ -92,6 +114,16 @@ public class ControladorPartida {
         return evoluciones;
     }
 
+    public List<Entrenador> getEntrenadoresEnMano(Jugador jugador) {
+        List<Entrenador> entrenadores = new ArrayList<>();
+        for (Carta carta : jugador.getMano()) {
+            if (carta instanceof Entrenador) {
+                entrenadores.add((Entrenador) carta);
+            }
+        }
+        return entrenadores;
+    }
+
     public List<PokemonEnJuego> getPokemonEnCampo(Jugador jugador) {
         List<PokemonEnJuego> pokemon = new ArrayList<>();
         Campo campo = jugador.getCampo();
@@ -106,58 +138,105 @@ public class ControladorPartida {
         return entrenador.objetivosPosibles(jugador);
     }
 
+    public List<String> getNombresMazos() {
+        return CartaFactory.nombresMazos();
+    }
+
+    public List<String> getNombresCartasDisponibles() {
+        return CartaFactory.nombresDisponibles();
+    }
+
+    public String obtenerInformacionCarta(String nombreCarta) {
+        Carta carta = CartaFactory.crearCarta(nombreCarta);
+        if (carta != null) {
+            return carta.obtenerInformacion();
+        }
+        return null;
+    }
+
+    public boolean esCartaPokemonBasico(String nombreCarta) {
+        Carta carta = CartaFactory.crearCarta(nombreCarta);
+        return carta instanceof Pokemon p && p.esBasico();
+    }
+
+    public boolean esMazoValido(List<String> nombresCartas) {
+        return CartaFactory.crearMazo(nombresCartas).esValido();
+    }
+
+    public Mazo construirMazo(List<String> nombresCartas) {
+        return CartaFactory.crearMazo(nombresCartas);
+    }
+
     public String colocarActivoInicial(Jugador jugador, Pokemon pokemon) {
-        return obtenerPartida().colocarActivoInicial(jugador, pokemon);
+        String error = obtenerPartida().colocarActivoInicial(jugador, pokemon);
+        vista.actualizar();
+        return error;
     }
 
     public void iniciarPrimerTurno() {
         obtenerPartida().iniciarPrimerTurno();
+        vista.actualizar();
     }
 
     public String adjuntarEnergia(PokemonEnJuego destino) {
-        return obtenerPartida().adjuntarEnergia(destino);
+        String error = obtenerPartida().adjuntarEnergia(destino);
+        vista.actualizar();
+        return error;
     }
 
     public String colocarEnBanco(Pokemon pokemon) {
-        return obtenerPartida().colocarEnBanco(pokemon);
+        String error = obtenerPartida().colocarEnBanco(pokemon);
+        vista.actualizar();
+        return error;
     }
 
     public String evolucionar(PokemonEvolucion evolucion, PokemonEnJuego objetivo) {
-        return obtenerPartida().evolucionar(evolucion, objetivo);
+        String error = obtenerPartida().evolucionar(evolucion, objetivo);
+        vista.actualizar();
+        return error;
     }
 
     public String jugarEntrenador(Entrenador entrenador, PokemonEnJuego objetivo) {
-        return obtenerPartida().jugarEntrenador(entrenador, objetivo);
+        String error = obtenerPartida().jugarEntrenador(entrenador, objetivo);
+        vista.actualizar();
+        return error;
     }
 
     public String atacar(Ataque ataque) {
-        return obtenerPartida().atacar(ataque);
+        String error = obtenerPartida().atacar(ataque);
+        vista.actualizar();
+        return error;
     }
 
     public String terminarTurno() {
-        return obtenerPartida().terminarTurno();
-    }
-
-    public String retirar(int indiceBanco) {
-        return obtenerPartida().retirar(indiceBanco);
+        String error = obtenerPartida().terminarTurno();
+        vista.actualizar();
+        return error;
     }
 
     public String rendirse() {
-        return obtenerPartida().rendirse();
+        String error = obtenerPartida().rendirse();
+        vista.actualizar();
+        return error;
     }
 
     public String reemplazarActivo(int indiceBanco) {
-        return obtenerPartida().reemplazarActivo(indiceBanco);
+        String error = obtenerPartida().reemplazarActivo(indiceBanco);
+        vista.actualizar();
+        return error;
     }
 
-    private Jugador crearJugador(String nombre, String nombreMazo, Mazo personalizado, TipoEnergia energia) {
+    private Jugador crearJugador(String nombre, String nombreMazo, List<String> personalizado, TipoEnergia energia) {
         if ("Personalizado".equals(nombreMazo)) {
             if (personalizado == null || energia == null) {
                 return null;
             }
-            return new Jugador(nombre, personalizado, energia);
+            return new Jugador(nombre, CartaFactory.crearMazo(personalizado), energia);
         }
-        return nombreMazo == null ? null : CartaFactory.crearJugador(nombre, nombreMazo);
+        if (nombreMazo == null) {
+            return null;
+        }
+        return CartaFactory.crearJugador(nombre, nombreMazo);
     }
 
     private Partida obtenerPartida() {
@@ -165,5 +244,10 @@ public class ControladorPartida {
             throw new IllegalStateException("La partida todavía no ha sido iniciada.");
         }
         return partida;
+    }
+    public String retirar(int indiceBanco) {
+        String error = obtenerPartida().retirar(indiceBanco);
+        vista.actualizar();
+        return error;
     }
 }
