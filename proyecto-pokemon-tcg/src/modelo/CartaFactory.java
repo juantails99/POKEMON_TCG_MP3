@@ -1,4 +1,5 @@
-package logica;
+package modelo;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -105,154 +106,153 @@ public class CartaFactory {
 
             case "investigacion del profesor":
                 Entrenador inv = new Entrenador(
-                    "Investigación del Profesor",
-                    true,
-                    "Descarta tu mano actual y roba 2 cartas de tu mazo.",
-                    new Activable() {
-                        @Override
-                        public boolean activar(Jugador jugador, Jugador rival) {
-                            jugador.descartarMano();
-                            jugador.robarCarta();
-                            jugador.robarCarta();
-                            return true;
+                        "Investigación del Profesor",
+                        true,
+                        "Descarta tu mano actual y roba 2 cartas de tu mazo.",
+                        new Activable() {
+                            @Override
+                            public boolean activar(Jugador jugador, Jugador rival) {
+                                jugador.descartarMano();
+                                jugador.robarCarta();
+                                jugador.robarCarta();
+                                return true;
+                            }
                         }
-                    }
                 );
                 inv.asignarImagenAleatoria("Investigación de profesor.png");
                 return inv;
 
             case "pocion":
                 Entrenador poc = new Entrenador(
-                    "Poción",
-                    false,
-                    "Cura 20 PS a uno de tus Pokémon que tenga daño.",
-                    new Activable() {
-                        @Override
-                        public List<PokemonEnJuego> objetivosPosibles(Jugador jugador) {
-                            List<PokemonEnJuego> heridos = new ArrayList<>();
-                            Campo campo = jugador.getCampo();
-                            PokemonEnJuego activo = campo.getActivo();
-                            if (activo != null && activo.getPsActuales() < activo.getCarta().getPsMaximos()) {
-                                heridos.add(activo);
-                            }
-                            for (PokemonEnJuego p : campo.getBanco()) {
-                                if (p.getPsActuales() < p.getCarta().getPsMaximos()) {
-                                    heridos.add(p);
+                        "Poción",
+                        false,
+                        "Cura 20 PS a uno de tus Pokémon que tenga daño.",
+                        new Activable() {
+                            @Override
+                            public List<PokemonEnJuego> objetivosPosibles(Jugador jugador) {
+                                List<PokemonEnJuego> heridos = new ArrayList<>();
+                                Campo campo = jugador.getCampo();
+                                PokemonEnJuego activo = campo.getActivo();
+                                if (activo != null && activo.getPsActuales() < activo.getCarta().getPsMaximos()) {
+                                    heridos.add(activo);
                                 }
+                                for (PokemonEnJuego p : campo.getBanco()) {
+                                    if (p.getPsActuales() < p.getCarta().getPsMaximos()) {
+                                        heridos.add(p);
+                                    }
+                                }
+                                return heridos;
                             }
-                            return heridos;
-                        }
 
-                        @Override
-                        public boolean activar(Jugador jugador, Jugador rival) {
-                            List<PokemonEnJuego> heridos = objetivosPosibles(jugador);
-                            if (heridos.isEmpty()) {
-                                return false;
+                            @Override
+                            public boolean activar(Jugador jugador, Jugador rival) {
+                                List<PokemonEnJuego> heridos = objetivosPosibles(jugador);
+                                if (heridos.isEmpty()) {
+                                    return false;
+                                }
+                                return activar(jugador, rival, heridos.get(0));
                             }
-                            return activar(jugador, rival, heridos.get(0));
-                        }
 
-                        @Override
-                        public boolean activar(Jugador jugador, Jugador rival, PokemonEnJuego objetivo) {
-                            if (objetivo == null || !objetivosPosibles(jugador).contains(objetivo)) {
-                                return false;
+                            @Override
+                            public boolean activar(Jugador jugador, Jugador rival, PokemonEnJuego objetivo) {
+                                if (objetivo == null || !objetivosPosibles(jugador).contains(objetivo)) {
+                                    return false;
+                                }
+                                objetivo.curar(20);
+                                return true;
                             }
-                            objetivo.curar(20);
-                            return true;
                         }
-                    }
                 );
                 poc.asignarImagenAleatoria("Pocion.png");
                 return poc;
 
             case "turbo velocidad":
                 Entrenador turbo = new Entrenador(
-                    "Turbo Velocidad",
-                    false,
-                    "Reduce en 1 el costo de retirada del Pokémon Activo este turno.",
-                    new Activable() {
-                        @Override
-                        public boolean activar(Jugador jugador, Jugador rival) {
-                            PokemonEnJuego activo = jugador.getCampo().getActivo();
-                            if (activo == null) {
-                                return false;
+                        "Turbo Velocidad",
+                        false,
+                        "Reduce en 1 el costo de retirada del Pokémon Activo este turno.",
+                        new Activable() {
+                            @Override
+                            public boolean activar(Jugador jugador, Jugador rival) {
+                                PokemonEnJuego activo = jugador.getCampo().getActivo();
+                                if (activo == null) {
+                                    return false;
+                                }
+                                activo.aplicarTurbo();
+                                return true;
                             }
-                            activo.aplicarTurbo();
-                            return true;
                         }
-                    }
                 );
                 turbo.asignarImagenAleatoria("Turbo velocidad.png");
                 return turbo;
 
             case "pokeball":
                 Entrenador ball = new Entrenador(
-                    "Poké Ball",
-                    false,
-                    "Busca un Pokémon Básico en tu mazo y añádelo a tu mano.",
-                    new Activable() {
-                        @Override
-                        public boolean activar(Jugador jugador, Jugador rival) {
-                            Pokemon basico = jugador.getMazo().buscarBasico();
-                            if (basico == null) {
-                                return false;
+                        "Poké Ball",
+                        false,
+                        "Busca un Pokémon Básico en tu mazo y añádelo a tu mano.",
+                        new Activable() {
+                            @Override
+                            public boolean activar(Jugador jugador, Jugador rival) {
+                                Pokemon basico = jugador.getMazo().buscarBasico();
+                                if (basico == null) {
+                                    return false;
+                                }
+                                jugador.agregarAMano(basico);
+                                jugador.getMazo().barajar();
+                                return true;
                             }
-                            jugador.agregarAMano(basico);
-                            jugador.getMazo().barajar();
-                            return true;
                         }
-                    }
                 );
                 ball.asignarImagenAleatoria("Pokeball.png");
                 return ball;
 
             case "misty":
                 Entrenador misty = new Entrenador(
-                    "Misty",
-                    true,
-                    "Adjunta 3 Energías de Agua a un Pokémon de Agua en tu campo.",
-                    new Activable() {
-                        @Override
-                        public List<PokemonEnJuego> objetivosPosibles(Jugador jugador) {
-                            List<PokemonEnJuego> objetivos = new ArrayList<>();
-                            Campo campo = jugador.getCampo();
-                            if (campo.getActivo() != null && campo.getActivo().getCarta().getTipo() == TipoEnergia.Agua) {
-                                objetivos.add(campo.getActivo());
-                            }
-                            for (PokemonEnJuego p : campo.getBanco()) {
-                                if (p.getCarta().getTipo() == TipoEnergia.Agua) {
-                                    objetivos.add(p);
+                        "Misty",
+                        true,
+                        "Adjunta 3 Energías de Agua a un Pokémon de Agua en tu campo.",
+                        new Activable() {
+                            @Override
+                            public List<PokemonEnJuego> objetivosPosibles(Jugador jugador) {
+                                List<PokemonEnJuego> objetivos = new ArrayList<>();
+                                Campo campo = jugador.getCampo();
+                                if (campo.getActivo() != null && campo.getActivo().getCarta().getTipo() == TipoEnergia.Agua) {
+                                    objetivos.add(campo.getActivo());
                                 }
+                                for (PokemonEnJuego p : campo.getBanco()) {
+                                    if (p.getCarta().getTipo() == TipoEnergia.Agua) {
+                                        objetivos.add(p);
+                                    }
+                                }
+                                return objetivos;
                             }
-                            return objetivos;
-                        }
 
-                        @Override
-                        public boolean activar(Jugador jugador, Jugador rival) {
-                            List<PokemonEnJuego> objetivos = objetivosPosibles(jugador);
-                            if (objetivos.isEmpty()) {
-                                return false;
+                            @Override
+                            public boolean activar(Jugador jugador, Jugador rival) {
+                                List<PokemonEnJuego> objetivos = objetivosPosibles(jugador);
+                                if (objetivos.isEmpty()) {
+                                    return false;
+                                }
+                                return activar(jugador, rival, objetivos.get(0));
                             }
-                            return activar(jugador, rival, objetivos.get(0));
-                        }
 
-                        @Override
-                        public boolean activar(Jugador jugador, Jugador rival, PokemonEnJuego objetivo) {
-                            if (objetivo == null || !objetivosPosibles(jugador).contains(objetivo)) {
-                                return false;
+                            @Override
+                            public boolean activar(Jugador jugador, Jugador rival, PokemonEnJuego objetivo) {
+                                if (objetivo == null || !objetivosPosibles(jugador).contains(objetivo)) {
+                                    return false;
+                                }
+                                for (int i = 0; i < 3; i++) {
+                                    objetivo.adjuntarEnergia(TipoEnergia.Agua);
+                                }
+                                return true;
                             }
-                            for (int i = 0; i < 3; i++) {
-                                objetivo.adjuntarEnergia(TipoEnergia.Agua);
-                            }
-                            return true;
                         }
-                    }
                 );
                 misty.asignarImagenAleatoria("Misty.png");
                 return misty;
 
             default:
-                System.out.println("Carta no reconocida: " + nombre);
                 return null;
         }
     }
@@ -294,43 +294,43 @@ public class CartaFactory {
 
     public static Mazo mazoFuego() {
         return crearMazo(List.of(
-            "Charmander", "Charmander", "Charmeleon", "Charmeleon",
-            "Charizard", "Charizard", "Moltres EX", "Moltres EX",
-            "Jigglypuff", "Jigglypuff", "Wigglytuff", "Snorlax", "Snorlax",
-            "Investigacion del Profesor", "Investigacion del Profesor",
-            "Pocion", "Pocion", "Pokeball", "Pokeball",
-            "Turbo Velocidad"));
+                "Charmander", "Charmander", "Charmeleon", "Charmeleon",
+                "Charizard", "Charizard", "Moltres EX", "Moltres EX",
+                "Jigglypuff", "Jigglypuff", "Wigglytuff", "Snorlax", "Snorlax",
+                "Investigacion del Profesor", "Investigacion del Profesor",
+                "Pocion", "Pocion", "Pokeball", "Pokeball",
+                "Turbo Velocidad"));
     }
 
     public static Mazo mazoAgua() {
         return crearMazo(List.of(
-            "Squirtle", "Squirtle", "Wartortle", "Wartortle",
-            "Blastoise", "Blastoise", "Magikarp", "Magikarp", "Gyarados",
-            "Articuno EX", "Articuno EX", "Snorlax",
-            "Misty", "Misty", "Pokeball", "Pokeball",
-            "Investigacion del Profesor", "Investigacion del Profesor",
-            "Pocion", "Turbo Velocidad"));
+                "Squirtle", "Squirtle", "Wartortle", "Wartortle",
+                "Blastoise", "Blastoise", "Magikarp", "Magikarp", "Gyarados",
+                "Articuno EX", "Articuno EX", "Snorlax",
+                "Misty", "Misty", "Pokeball", "Pokeball",
+                "Investigacion del Profesor", "Investigacion del Profesor",
+                "Pocion", "Turbo Velocidad"));
     }
 
     public static Mazo mazoElectrico() {
         return crearMazo(List.of(
-            "Pikachu", "Pikachu", "Raichu", "Raichu",
-            "Zapdos EX", "Zapdos EX", "Jigglypuff", "Jigglypuff",
-            "Wigglytuff", "Wigglytuff", "Snorlax", "Snorlax",
-            "Investigacion del Profesor", "Investigacion del Profesor",
-            "Pocion", "Pocion", "Pokeball", "Pokeball",
-            "Turbo Velocidad", "Turbo Velocidad"));
+                "Pikachu", "Pikachu", "Raichu", "Raichu",
+                "Zapdos EX", "Zapdos EX", "Jigglypuff", "Jigglypuff",
+                "Wigglytuff", "Wigglytuff", "Snorlax", "Snorlax",
+                "Investigacion del Profesor", "Investigacion del Profesor",
+                "Pocion", "Pocion", "Pokeball", "Pokeball",
+                "Turbo Velocidad", "Turbo Velocidad"));
     }
 
     public static Mazo mazoPsiquico() {
         return crearMazo(List.of(
-            "Mewtwo EX", "Mewtwo EX",
-            "Jigglypuff", "Jigglypuff", "Wigglytuff", "Wigglytuff",
-            "Snorlax", "Snorlax",
-            "Zapdos EX", "Zapdos EX", "Moltres EX", "Moltres EX",
-            "Investigacion del Profesor", "Investigacion del Profesor",
-            "Pocion", "Pocion", "Pokeball", "Pokeball",
-            "Turbo Velocidad", "Turbo Velocidad"));
+                "Mewtwo EX", "Mewtwo EX",
+                "Jigglypuff", "Jigglypuff", "Wigglytuff", "Wigglytuff",
+                "Snorlax", "Snorlax",
+                "Zapdos EX", "Zapdos EX", "Moltres EX", "Moltres EX",
+                "Investigacion del Profesor", "Investigacion del Profesor",
+                "Pocion", "Pocion", "Pokeball", "Pokeball",
+                "Turbo Velocidad", "Turbo Velocidad"));
     }
 
     public static List<String> nombresMazos() {

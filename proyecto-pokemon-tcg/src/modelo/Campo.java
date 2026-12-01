@@ -1,4 +1,5 @@
-package logica;
+package modelo;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,13 +18,12 @@ public class Campo {
         return activo;
     }
 
-    
     public List<PokemonEnJuego> getBanco() {
-        return new ArrayList<>(banco); 
+        return new ArrayList<>(banco);
     }
 
     public boolean setActivo(PokemonEnJuego p) {
-        if (p == null || activo != null|| banco.contains(p)) {
+        if (p == null || activo != null || banco.contains(p)) {
             return false;
         }
         activo = p;
@@ -42,12 +42,10 @@ public class Campo {
         return true;
     }
 
-    // el del banco pasa a ser el nuevo activo
-    public void promoverDelBanco(int indice) {  
+    public void promoverDelBanco(int indice) {
         this.activo = banco.remove(indice);
     }
 
-    // Retirada
     public boolean intercambiarActivo(int indice) {
         if (activo == null || !indiceValido(indice)) {
             return false;

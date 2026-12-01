@@ -1,4 +1,5 @@
-package logica;
+package modelo;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,7 +46,7 @@ public abstract class Pokemon extends Carta {
 
     @Override
     public String obtenerInformacion() {
-        StringBuilder sb = new StringBuilder();  // pendiente, esto es un metodo que convierte un objeto de tipo string en algo mutable.
+        StringBuilder sb = new StringBuilder();
         sb.append("Nombre: ").append(getNombre()).append("\n");
         sb.append("Tipo: ").append(getTipo()).append("\n");
         sb.append("PS Máximos: ").append(getPsMaximos()).append("\n");
@@ -53,9 +54,9 @@ public abstract class Pokemon extends Carta {
         for (int i = 0; i < ataques.size(); i++) {
             Ataque ataque = ataques.get(i);
             sb.append("\nAtaque ").append(i + 1).append(": ").append(ataque.getNombre())
-            .append(", Tipo: ").append(ataque.getTipoEnergia())
-            .append(", Costo: ").append(ataque.getCosto())
-            .append(", Daño: ").append(ataque.getDano());
+                    .append(", Tipo: ").append(ataque.getTipoEnergia())
+                    .append(", Costo: ").append(ataque.getCosto())
+                    .append(", Daño: ").append(ataque.getDano());
         }
         return sb.toString();
     }
