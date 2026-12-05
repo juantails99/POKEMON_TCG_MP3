@@ -1,10 +1,14 @@
 package vista;
-import javax.swing.*;
-import java.awt.*;
+
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Image;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
-
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
 
 public class Estilo {
     public static final Color CARTA_ALIADA = Color.decode("#F3F2C9");
@@ -25,9 +29,12 @@ public class Estilo {
             return null;
         }
         String nombreArchivo = new File(rutaRelativa).getName();
-        String nombreSinExt = nombreArchivo.contains(".")
-                ? nombreArchivo.substring(0, nombreArchivo.lastIndexOf('.'))
-                : nombreArchivo;
+        String nombreSinExt;
+        if (nombreArchivo.contains(".")) {
+            nombreSinExt = nombreArchivo.substring(0, nombreArchivo.lastIndexOf('.'));
+        } else {
+            nombreSinExt = nombreArchivo;
+        }
 
         File[] carpetas = {
             new File("media"),
@@ -43,7 +50,12 @@ public class Estilo {
                 if (archivos != null) {
                     for (File f : archivos) {
                         String n = f.getName();
-                        String nSinExt = n.contains(".") ? n.substring(0, n.lastIndexOf('.')) : n;
+                        String nSinExt;
+                        if (n.contains(".")) {
+                            nSinExt = n.substring(0, n.lastIndexOf('.'));
+                        } else {
+                            nSinExt = n;
+                        }
                         if (n.equalsIgnoreCase(nombreArchivo) || nSinExt.equalsIgnoreCase(nombreSinExt)) {
                             encontrado = f;
                             break;
@@ -51,7 +63,9 @@ public class Estilo {
                     }
                 }
             }
-            if (encontrado != null) break;
+            if (encontrado != null) {
+                break;
+            }
         }
 
         if (encontrado == null) {
@@ -66,7 +80,12 @@ public class Estilo {
     }
 
     public static JButton crearCartaTablero(String texto, boolean esAliado) {
-        Color base = esAliado ? CARTA_ALIADA : CARTA_RIVAL;
+        Color base;
+        if (esAliado) {
+            base = CARTA_ALIADA;
+        } else {
+            base = CARTA_RIVAL;
+        }
         return configurarBoton(texto, base, CARTA_CLICK, BORDE);
     }
 
@@ -74,8 +93,8 @@ public class Estilo {
         return configurarBoton(texto, ACCION, ACCION_CLICK, BORDE);
     }
 
-    private static JButton configurarBoton(String texto, Color colorNormal, Color colorClick, Color colorBorde) {
-        JButton boton = new JButton(texto);
+    private static JButton configurarBoton(final String texto, final Color colorNormal, Color colorClick, Color colorBorde) {
+        final JButton boton = new JButton(texto);
         boton.setBackground(colorNormal);
         boton.setForeground(Color.BLACK);
         boton.setFont(fuente(13f));
