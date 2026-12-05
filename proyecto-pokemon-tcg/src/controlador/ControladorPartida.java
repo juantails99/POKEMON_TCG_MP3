@@ -2,7 +2,6 @@ package controlador;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import modelo.Ataque;
 import modelo.Campo;
 import modelo.Carta;
@@ -21,9 +20,14 @@ public class ControladorPartida {
 
     private final VistaJuego vista;
     private Partida partida;
+    private boolean ganadorAnunciado;
 
     public ControladorPartida(VistaJuego vista) {
-        this.vista = Objects.requireNonNull(vista, "La vista no puede ser nula.");
+        if (vista == null) {
+            throw new IllegalArgumentException("La vista no puede ser nula.");
+        }
+        this.vista = vista;
+        this.ganadorAnunciado = false;
     }
 
     public VistaJuego getVista() {
@@ -53,6 +57,7 @@ public class ControladorPartida {
         }
 
         this.partida = new Partida(jugador1, jugador2);
+        this.ganadorAnunciado = false;
         this.partida.prepararInicial();
         vista.actualizar();
         return null;
@@ -169,61 +174,78 @@ public class ControladorPartida {
 
     public String colocarActivoInicial(Jugador jugador, Pokemon pokemon) {
         String error = obtenerPartida().colocarActivoInicial(jugador, pokemon);
-        vista.actualizar();
+        finalizarAccion(error);
         return error;
     }
 
     public void iniciarPrimerTurno() {
         obtenerPartida().iniciarPrimerTurno();
-        vista.actualizar();
+        finalizarAccion(null);
     }
 
     public String adjuntarEnergia(PokemonEnJuego destino) {
         String error = obtenerPartida().adjuntarEnergia(destino);
-        vista.actualizar();
+        finalizarAccion(error);
         return error;
     }
 
     public String colocarEnBanco(Pokemon pokemon) {
         String error = obtenerPartida().colocarEnBanco(pokemon);
-        vista.actualizar();
+        finalizarAccion(error);
         return error;
     }
 
     public String evolucionar(PokemonEvolucion evolucion, PokemonEnJuego objetivo) {
         String error = obtenerPartida().evolucionar(evolucion, objetivo);
-        vista.actualizar();
+        finalizarAccion(error);
         return error;
     }
 
     public String jugarEntrenador(Entrenador entrenador, PokemonEnJuego objetivo) {
         String error = obtenerPartida().jugarEntrenador(entrenador, objetivo);
-        vista.actualizar();
+        finalizarAccion(error);
         return error;
     }
 
     public String atacar(Ataque ataque) {
         String error = obtenerPartida().atacar(ataque);
-        vista.actualizar();
+        finalizarAccion(error);
         return error;
     }
 
     public String terminarTurno() {
         String error = obtenerPartida().terminarTurno();
-        vista.actualizar();
+        finalizarAccion(error);
         return error;
     }
 
     public String rendirse() {
         String error = obtenerPartida().rendirse();
-        vista.actualizar();
+        finalizarAccion(error);
         return error;
     }
 
     public String reemplazarActivo(int indiceBanco) {
         String error = obtenerPartida().reemplazarActivo(indiceBanco);
-        vista.actualizar();
+        finalizarAccion(error);
         return error;
+    }
+
+    public String retirar(int indiceBanco) {
+        String error = obtenerPartida().retirar(indiceBanco);
+        finalizarAccion(error);
+        return error;
+    }
+
+    private void finalizarAccion(String error) {
+        if (error != null && !error.trim().isEmpty()) {
+            vista.mostrarError(error);
+        }
+        vista.actualizar();
+        if (!ganadorAnunciado && partida != null && partida.getGanador() != null) {
+            ganadorAnunciado = true;
+            vista.anunciarGanador();
+        }
     }
 
     private Jugador crearJugador(String nombre, String nombreMazo, List<String> personalizado, TipoEnergia energia) {
@@ -244,10 +266,5 @@ public class ControladorPartida {
             throw new IllegalStateException("La partida todavía no ha sido iniciada.");
         }
         return partida;
-    }
-    public String retirar(int indiceBanco) {
-        String error = obtenerPartida().retirar(indiceBanco);
-        vista.actualizar();
-        return error;
     }
 }
