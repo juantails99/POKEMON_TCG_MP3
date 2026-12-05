@@ -198,9 +198,22 @@ public class VistaGUI extends JFrame implements VistaJuego {
     }
 
     private void abrirCreadorMazo(final int numJugador) {
-        List<String> cartasPrevias = (numJugador == 1) ? nombresPersonalizados1 : nombresPersonalizados2;
-        TipoEnergia zonaPrevia = (numJugador == 1) ? zonaPersonalizada1 : zonaPersonalizada2;
-        String titulo = (cartasPrevias != null ? "Editar" : "Armar") + " Mazo - Jugador " + numJugador;
+        List<String> cartasPrevias;
+        TipoEnergia zonaPrevia;
+        if (numJugador == 1) {
+            cartasPrevias = nombresPersonalizados1;
+            zonaPrevia = zonaPersonalizada1;
+        } else {
+            cartasPrevias = nombresPersonalizados2;
+            zonaPrevia = zonaPersonalizada2;
+        }
+        String accionTitulo;
+        if (cartasPrevias != null) {
+            accionTitulo = "Editar";
+        } else {
+            accionTitulo = "Armar";
+        }
+        String titulo = accionTitulo + " Mazo - Jugador " + numJugador;
 
         final JDialog dialogo = new JDialog(this, titulo, true);
         dialogo.setSize(760, 500);
@@ -636,7 +649,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
                 if (esperandoObjetivoEnergia) {
                     esperandoObjetivoEnergia = false;
                     actualizarResaltadoEnergia();
-                    ejecutarAccion(controlador.adjuntarEnergia(pActivo));
+                    controlador.adjuntarEnergia(pActivo);
                     return;
                 }
                 panelZoomCarta.setVisible(false);
@@ -732,7 +745,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
         if (esperandoObjetivoEnergia) {
             esperandoObjetivoEnergia = false;
             actualizarResaltadoEnergia();
-            ejecutarAccion(controlador.adjuntarEnergia(seleccionado));
+            controlador.adjuntarEnergia(seleccionado);
         } else {
             mostrarZoomPokemonEnJuego(seleccionado, false);
         }
@@ -1014,8 +1027,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
         }
     }
 
-    @Override
-    public Pokemon elegirActivoInicial(Jugador jugador, List<Pokemon> basicos) {
+    private Pokemon elegirActivoInicial(Jugador jugador, List<Pokemon> basicos) {
         String[] nombres = new String[basicos.size()];
         for (int i = 0; i < basicos.size(); i++) {
             nombres[i] = basicos.get(i).getNombre() + " (" + basicos.get(i).getPsMaximos() + " PS)";
@@ -1035,8 +1047,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
         return null;
     }
 
-    @Override
-    public int elegirReemplazoKO(Jugador jugador, List<PokemonEnJuego> banco) {
+    private int elegirReemplazoKO(Jugador jugador, List<PokemonEnJuego> banco) {
         String[] opciones = new String[banco.size()];
         for (int i = 0; i < banco.size(); i++) {
             opciones[i] = banco.get(i).getCarta().getNombre() + " (" + banco.get(i).getPsActuales() + " PS)";
@@ -1052,8 +1063,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
                 opciones[0]);
     }
 
-    @Override
-    public PokemonEnJuego elegirObjetivo(String titulo, List<PokemonEnJuego> opciones, boolean puedeCancelar) {
+    private PokemonEnJuego elegirObjetivo(String titulo, List<PokemonEnJuego> opciones, boolean puedeCancelar) {
         if (opciones.isEmpty()) {
             return null;
         }
@@ -1076,8 +1086,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
         return null;
     }
 
-    @Override
-    public Ataque elegirAtaque(PokemonEnJuego activo, List<Ataque> ataques) {
+    private Ataque elegirAtaque(PokemonEnJuego activo, List<Ataque> ataques) {
         String[] opciones = new String[ataques.size()];
         for (int i = 0; i < ataques.size(); i++) {
             Ataque a = ataques.get(i);
@@ -1098,8 +1107,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
         return null;
     }
 
-    @Override
-    public PokemonEvolucion elegirEvolucion(List<PokemonEvolucion> evoluciones) {
+    private PokemonEvolucion elegirEvolucion(List<PokemonEvolucion> evoluciones) {
         String[] nombresEvo = new String[evoluciones.size()];
         for (int i = 0; i < evoluciones.size(); i++) {
             PokemonEvolucion e = evoluciones.get(i);
@@ -1120,8 +1128,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
         return null;
     }
 
-    @Override
-    public int elegirIndiceBanco(String titulo, List<PokemonEnJuego> banco, boolean puedeCancelar) {
+    private int elegirIndiceBanco(String titulo, List<PokemonEnJuego> banco, boolean puedeCancelar) {
         String[] opciones = new String[banco.size()];
         for (int i = 0; i < banco.size(); i++) {
             opciones[i] = banco.get(i).getCarta().getNombre() + " (" + banco.get(i).getPsActuales() + " PS)";
@@ -1137,8 +1144,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
                 opciones[0]);
     }
 
-    @Override
-    public Entrenador elegirEntrenador(List<Entrenador> entrenadores) {
+    private Entrenador elegirEntrenador(List<Entrenador> entrenadores) {
         if (entrenadores.isEmpty()) {
             return null;
         }
@@ -1161,8 +1167,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
         return null;
     }
 
-    @Override
-    public Carta elegirCartaDeMano(List<Carta> mano) {
+    private Carta elegirCartaDeMano(List<Carta> mano) {
         if (mano.isEmpty()) {
             return null;
         }
@@ -1191,7 +1196,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
         }
 
         if (cartaZoomSeleccionada instanceof Pokemon p && p.esBasico()) {
-            ejecutarAccion(controlador.colocarEnBanco(p));
+            controlador.colocarEnBanco(p);
             return;
         }
 
@@ -1199,7 +1204,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
             PokemonEnJuego objetivo = elegirPokemonPropioDialogo(
                     "¿Qué Pokémon deseas evolucionar a " + evo.getNombre() + "?");
             if (objetivo != null) {
-                ejecutarAccion(controlador.evolucionar(evo, objetivo));
+                controlador.evolucionar(evo, objetivo);
             }
             return;
         }
@@ -1217,7 +1222,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
                     return;
                 }
             }
-            ejecutarAccion(controlador.jugarEntrenador(entrenador, objetivo));
+            controlador.jugarEntrenador(entrenador, objetivo);
         }
     }
 
@@ -1230,13 +1235,11 @@ public class VistaGUI extends JFrame implements VistaJuego {
         if (elegido != null) {
             String error = controlador.atacar(elegido);
             if (error != null) {
-                mostrarError(error);
                 return;
             }
             destellarImpactoRival();
 
             if (controlador.getGanador() != null) {
-                actualizar();
                 return;
             }
 
@@ -1252,7 +1255,6 @@ public class VistaGUI extends JFrame implements VistaJuego {
 
         String error = controlador.terminarTurno();
         if (error != null) {
-            mostrarError(error);
             return;
         }
 
@@ -1262,7 +1264,6 @@ public class VistaGUI extends JFrame implements VistaJuego {
             }
             mostrarMensaje("Turno de " + controlador.getJugadorActual().getNombre());
         }
-        actualizar();
     }
 
     private void accionRetirar() {
@@ -1276,7 +1277,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
                 banco,
                 true);
         if (sel >= 0) {
-            ejecutarAccion(controlador.retirar(sel));
+            controlador.retirar(sel);
         }
     }
 
@@ -1288,7 +1289,6 @@ public class VistaGUI extends JFrame implements VistaJuego {
                 JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
             controlador.rendirse();
-            actualizar();
         }
     }
 
@@ -1306,7 +1306,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
         PokemonEnJuego objetivo = elegirPokemonPropioDialogo(
                 "¿Qué Pokémon deseas evolucionar a " + elegida.getNombre() + "?");
         if (objetivo != null) {
-            ejecutarAccion(controlador.evolucionar(elegida, objetivo));
+            controlador.evolucionar(elegida, objetivo);
         }
     }
 
@@ -1316,13 +1316,6 @@ public class VistaGUI extends JFrame implements VistaJuego {
             return null;
         }
         return elegirObjetivo(mensaje, propios, true);
-    }
-
-    private void ejecutarAccion(String error) {
-        if (error != null) {
-            mostrarError(error);
-        }
-        actualizar();
     }
 
     @Override
@@ -1415,10 +1408,6 @@ public class VistaGUI extends JFrame implements VistaJuego {
 
         lienzo.revalidate();
         lienzo.repaint();
-
-        if (controlador.getGanador() != null) {
-            anunciarGanador();
-        }
     }
 
     @Override
@@ -1668,3 +1657,5 @@ public class VistaGUI extends JFrame implements VistaJuego {
         }
     }
 }
+
+//Prueba de modificacion 
