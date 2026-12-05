@@ -1,5 +1,6 @@
 package modelo;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Entrenador extends Carta implements Activable {
@@ -24,15 +25,24 @@ public class Entrenador extends Carta implements Activable {
 
     @Override
     public boolean activar(Jugador jugador, Jugador rival) {
-        return estrategia != null && estrategia.activar(jugador, rival);
+        if (estrategia == null) {
+            return false;
+        }
+        return estrategia.activar(jugador, rival);
     }
 
     public List<PokemonEnJuego> objetivosPosibles(Jugador jugador) {
-        return estrategia != null ? estrategia.objetivosPosibles(jugador) : List.of();
+        if (estrategia == null) {
+            return new ArrayList<>();
+        }
+        return estrategia.objetivosPosibles(jugador);
     }
 
     public boolean activar(Jugador jugador, Jugador rival, PokemonEnJuego objetivo) {
-        return estrategia != null && estrategia.activar(jugador, rival, objetivo);
+        if (estrategia == null) {
+            return false;
+        }
+        return estrategia.activar(jugador, rival, objetivo);
     }
 
     @Override
