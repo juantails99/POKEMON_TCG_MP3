@@ -81,7 +81,12 @@ public class Partida {
         if (jugador == null || pokemon == null) {
             return "Debes elegir un Pokémon básico.";
         }
-        int turnoPropio = (jugador == jugadores[0]) ? turnosJugador[0] : turnosJugador[1];
+        int turnoPropio;
+        if (jugador == jugadores[0]) {
+            turnoPropio = turnosJugador[0];
+        } else {
+            turnoPropio = turnosJugador[1];
+        }
         if (!jugador.colocarActivoDesdeMano(pokemon, turnoPropio)) {
             return "No puedes colocar " + pokemon.getNombre() + " como Pokémon activo.";
         }
@@ -175,7 +180,10 @@ public class Partida {
         }
         Jugador actual = getJugadorActual();
         PokemonEnJuego activoAnterior = actual.getCampo().getActivo();
-        String nombreRetirado = activoAnterior != null ? activoAnterior.getCarta().getNombre() : "";
+        String nombreRetirado = "";
+        if (activoAnterior != null) {
+            nombreRetirado = activoAnterior.getCarta().getNombre();
+        }
 
         String error = actual.retirarActivo(indiceBanco);
         if (error != null) {
@@ -224,7 +232,10 @@ public class Partida {
         Jugador rival = getRival();
         PokemonEnJuego atacante = actual.getCampo().getActivo();
         PokemonEnJuego defensor = rival.getCampo().getActivo();
-        int psAntes = defensor != null ? defensor.getPsActuales() : 0;
+        int psAntes = 0;
+        if (defensor != null) {
+            psAntes = defensor.getPsActuales();
+        }
 
         String error = actual.atacar(rival, ataque);
         if (error != null) {
