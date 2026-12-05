@@ -17,9 +17,13 @@ import modelo.TipoEnergia;
 public class VistaConsola implements VistaJuego {
 
     private final ControladorPartida controlador;
-    private final Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner;
 
-    public VistaConsola() {
+    public VistaConsola(Scanner scanner) {
+        if (scanner == null) {
+            throw new IllegalArgumentException("El lector Scanner no puede ser nulo.");
+        }
+        this.scanner = scanner;
         this.controlador = new ControladorPartida(this);
     }
 
@@ -139,10 +143,7 @@ public class VistaConsola implements VistaJuego {
         while (jugador.getCampo().getActivo() == null) {
             Pokemon elegido = elegirActivoInicial(jugador, basicos);
             if (elegido != null) {
-                String error = controlador.colocarActivoInicial(jugador, elegido);
-                if (error != null) {
-                    mostrarError(error);
-                }
+                controlador.colocarActivoInicial(jugador, elegido);
             }
         }
     }
@@ -154,10 +155,7 @@ public class VistaConsola implements VistaJuego {
                 while (debeReemplazar.necesitaReemplazo() && controlador.getGanador() == null) {
                     int idx = elegirReemplazoKO(debeReemplazar, debeReemplazar.getCampo().getBanco());
                     if (idx >= 0) {
-                        String error = controlador.reemplazarActivo(idx);
-                        if (error != null) {
-                            mostrarError(error);
-                        }
+                        controlador.reemplazarActivo(idx);
                     }
                 }
                 if (controlador.getGanador() != null) {
@@ -167,7 +165,6 @@ public class VistaConsola implements VistaJuego {
 
             mostrarMenuAcciones();
             int opcion = leerOpcion(1, 8);
-            String error = null;
 
             switch (opcion) {
                 case 1:
@@ -176,7 +173,7 @@ public class VistaConsola implements VistaJuego {
                             controlador.getPokemonEnCampo(controlador.getJugadorActual()),
                             true);
                     if (destinoEnergia != null) {
-                        error = controlador.adjuntarEnergia(destinoEnergia);
+                        controlador.adjuntarEnergia(destinoEnergia);
                     }
                     break;
                 case 2:
@@ -195,7 +192,7 @@ public class VistaConsola implements VistaJuego {
                                 break;
                             }
                         }
-                        error = controlador.jugarEntrenador(entrenador, objetivo);
+                        controlador.jugarEntrenador(entrenador, objetivo);
                     }
                     break;
                 case 3:
@@ -210,7 +207,7 @@ public class VistaConsola implements VistaJuego {
                     }
                     int bIdx = seleccionarOpcion("Elige un Pokemon basico para poner en banca:", etqBasicos, true);
                     if (bIdx >= 0) {
-                        error = controlador.colocarEnBanco(basicos.get(bIdx));
+                        controlador.colocarEnBanco(basicos.get(bIdx));
                     }
                     break;
                 case 4:
@@ -221,7 +218,7 @@ public class VistaConsola implements VistaJuego {
                     }
                     int rIdx = elegirIndiceBanco("Elige el Pokemon de banca que pasara a Activo:", bancoRetiro, true);
                     if (rIdx >= 0) {
-                        error = controlador.retirar(rIdx);
+                        controlador.retirar(rIdx);
                     }
                     break;
                 case 5:
@@ -232,10 +229,10 @@ public class VistaConsola implements VistaJuego {
                     }
                     Ataque ataque = elegirAtaque(activo, activo.getCarta().getAtaques());
                     if (ataque != null) {
-                        error = controlador.atacar(ataque);
-                        if (error == null && controlador.getGanador() == null
+                        String errorAtaque = controlador.atacar(ataque);
+                        if (errorAtaque == null && controlador.getGanador() == null
                                 && controlador.getJugadorQueDebeReemplazar() == null) {
-                            error = controlador.terminarTurno();
+                            controlador.terminarTurno();
                         }
                     }
                     break;
@@ -248,28 +245,22 @@ public class VistaConsola implements VistaJuego {
                                 controlador.getPokemonEnCampo(controlador.getJugadorActual()),
                                 true);
                         if (objetivoEvo != null) {
-                            error = controlador.evolucionar(evo, objetivoEvo);
+                            controlador.evolucionar(evo, objetivoEvo);
                         }
                     }
                     break;
                 case 7:
                     if (preguntarSiNo("Seguro que deseas rendirte?")) {
-                        error = controlador.rendirse();
+                        controlador.rendirse();
                     }
                     break;
                 case 8:
-                    error = controlador.terminarTurno();
+                    controlador.terminarTurno();
                     break;
                 default:
                     break;
             }
-
-            if (error != null) {
-                mostrarError(error);
-            }
         }
-
-        anunciarGanador();
     }
 
     @Override
@@ -342,8 +333,7 @@ public class VistaConsola implements VistaJuego {
         System.out.println("   Puntos de premio: " + ganador.getPuntosPremio() + "/" + controlador.getPuntosParaGanar());
     }
 
-    @Override
-    public Pokemon elegirActivoInicial(Jugador jugador, List<Pokemon> basicos) {
+    private Pokemon elegirActivoInicial(Jugador jugador, List<Pokemon> basicos) {
         List<String> etiquetas = new ArrayList<>();
         for (Pokemon p : basicos) {
             etiquetas.add(p.getNombre() + " (" + p.getPsMaximos() + " PS)");
@@ -352,11 +342,13 @@ public class VistaConsola implements VistaJuego {
                 jugador.getNombre() + ", elige tu Pokemon Basico Activo inicial:",
                 etiquetas,
                 false);
-        return idx >= 0 ? basicos.get(idx) : null;
+        if (idx >= 0) {
+            return basicos.get(idx);
+        }
+        return null;
     }
 
-    @Override
-    public int elegirReemplazoKO(Jugador jugador, List<PokemonEnJuego> banco) {
+    private int elegirReemplazoKO(Jugador jugador, List<PokemonEnJuego> banco) {
         List<String> etiquetas = new ArrayList<>();
         for (PokemonEnJuego p : banco) {
             etiquetas.add(descripcionPokemon(p));
@@ -367,8 +359,7 @@ public class VistaConsola implements VistaJuego {
                 false);
     }
 
-    @Override
-    public PokemonEnJuego elegirObjetivo(String titulo, List<PokemonEnJuego> opciones, boolean puedeCancelar) {
+    private PokemonEnJuego elegirObjetivo(String titulo, List<PokemonEnJuego> opciones, boolean puedeCancelar) {
         if (opciones.isEmpty()) {
             return null;
         }
@@ -377,11 +368,13 @@ public class VistaConsola implements VistaJuego {
             etiquetas.add(descripcionPokemon(p));
         }
         int idx = seleccionarOpcion(titulo, etiquetas, puedeCancelar);
-        return idx >= 0 ? opciones.get(idx) : null;
+        if (idx >= 0) {
+            return opciones.get(idx);
+        }
+        return null;
     }
 
-    @Override
-    public Ataque elegirAtaque(PokemonEnJuego activo, List<Ataque> ataques) {
+    private Ataque elegirAtaque(PokemonEnJuego activo, List<Ataque> ataques) {
         if (ataques.isEmpty()) {
             return null;
         }
@@ -394,11 +387,13 @@ public class VistaConsola implements VistaJuego {
                 "Ataques de " + activo.getCarta().getNombre() + ":",
                 etiquetas,
                 true);
-        return idx >= 0 ? ataques.get(idx) : null;
+        if (idx >= 0) {
+            return ataques.get(idx);
+        }
+        return null;
     }
 
-    @Override
-    public PokemonEvolucion elegirEvolucion(List<PokemonEvolucion> evoluciones) {
+    private PokemonEvolucion elegirEvolucion(List<PokemonEvolucion> evoluciones) {
         if (evoluciones.isEmpty()) {
             return null;
         }
@@ -409,11 +404,13 @@ public class VistaConsola implements VistaJuego {
                     + ", " + e.getPsMaximos() + " PS)");
         }
         int idx = seleccionarOpcion("Elige una carta de evolucion:", etiquetas, true);
-        return idx >= 0 ? evoluciones.get(idx) : null;
+        if (idx >= 0) {
+            return evoluciones.get(idx);
+        }
+        return null;
     }
 
-    @Override
-    public int elegirIndiceBanco(String titulo, List<PokemonEnJuego> banco, boolean puedeCancelar) {
+    private int elegirIndiceBanco(String titulo, List<PokemonEnJuego> banco, boolean puedeCancelar) {
         if (banco.isEmpty()) {
             return -1;
         }
@@ -424,8 +421,7 @@ public class VistaConsola implements VistaJuego {
         return seleccionarOpcion(titulo, etiquetas, puedeCancelar);
     }
 
-    @Override
-    public Entrenador elegirEntrenador(List<Entrenador> entrenadores) {
+    private Entrenador elegirEntrenador(List<Entrenador> entrenadores) {
         if (entrenadores.isEmpty()) {
             return null;
         }
@@ -434,11 +430,13 @@ public class VistaConsola implements VistaJuego {
             etiquetas.add(e.getNombre());
         }
         int idx = seleccionarOpcion("Elige una carta de entrenador:", etiquetas, true);
-        return idx >= 0 ? entrenadores.get(idx) : null;
+        if (idx >= 0) {
+            return entrenadores.get(idx);
+        }
+        return null;
     }
 
-    @Override
-    public Carta elegirCartaDeMano(List<Carta> mano) {
+    private Carta elegirCartaDeMano(List<Carta> mano) {
         if (mano.isEmpty()) {
             return null;
         }
@@ -447,7 +445,10 @@ public class VistaConsola implements VistaJuego {
             etiquetas.add(c.getNombre());
         }
         int idx = seleccionarOpcion("Elige una carta de tu mano:", etiquetas, true);
-        return idx >= 0 ? mano.get(idx) : null;
+        if (idx >= 0) {
+            return mano.get(idx);
+        }
+        return null;
     }
 
     private void mostrarMenuAcciones() {
@@ -478,8 +479,17 @@ public class VistaConsola implements VistaJuego {
         if (puedeCancelar) {
             System.out.println("0. Cancelar");
         }
-        int opcion = leerOpcion(puedeCancelar ? 0 : 1, opciones.size());
-        return opcion == 0 ? -1 : opcion - 1;
+        int min;
+        if (puedeCancelar) {
+            min = 0;
+        } else {
+            min = 1;
+        }
+        int opcion = leerOpcion(min, opciones.size());
+        if (opcion == 0) {
+            return -1;
+        }
+        return opcion - 1;
     }
 
     private int leerOpcion(int min, int max) {
