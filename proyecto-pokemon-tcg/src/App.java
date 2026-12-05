@@ -1,6 +1,4 @@
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.util.Scanner;
 import javax.swing.SwingUtilities;
 import vista.VistaConsola;
 import vista.VistaGUI;
@@ -8,14 +6,16 @@ import vista.VistaJuego;
 
 public class App {
     public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
         System.out.println("Selecciona el modo de juego:");
         System.out.println("1. Consola");
         System.out.println("2. Interfaz Grafica (GUI)");
 
-        int modo = leerModo();
+        int modo = leerModo(scanner);
 
         if (modo == 1) {
-            VistaJuego vista = new VistaConsola();
+            VistaJuego vista = new VistaConsola(scanner);
             vista.iniciar();
         } else {
             SwingUtilities.invokeLater(new Runnable() {
@@ -28,11 +28,13 @@ public class App {
         }
     }
 
-    private static int leerModo() {
-        BufferedReader lector = new BufferedReader(new InputStreamReader(System.in));
+    private static int leerModo(Scanner scanner) {
         while (true) {
             System.out.print("> ");
-            String entrada = leerLinea(lector);
+            if (!scanner.hasNextLine()) {
+                return 1;
+            }
+            String entrada = scanner.nextLine().trim();
             if ("1".equals(entrada) || "consola".equalsIgnoreCase(entrada)) {
                 return 1;
             }
@@ -40,19 +42,6 @@ public class App {
                 return 2;
             }
             System.out.println("Opcion invalida. Escribe 1 para Consola o 2 para GUI.");
-        }
-    }
-
-    private static String leerLinea(BufferedReader lector) {
-        if (System.console() != null) {
-            String linea = System.console().readLine();
-            return linea == null ? "" : linea.trim();
-        }
-        try {
-            String linea = lector.readLine();
-            return linea == null ? "" : linea.trim();
-        } catch (IOException e) {
-            return "";
         }
     }
 }

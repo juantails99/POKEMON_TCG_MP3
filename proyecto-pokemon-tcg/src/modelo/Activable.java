@@ -1,5 +1,6 @@
 package modelo;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public interface Activable {
@@ -10,6 +11,6 @@ public interface Activable {
     }
 
     default List<PokemonEnJuego> objetivosPosibles(Jugador jugador) {
-        return List.of();
+        return new ArrayList<>();
     }
 }
